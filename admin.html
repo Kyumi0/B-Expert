@@ -9,9 +9,29 @@
 </head>
 <body>
 
+<!-- ECRAN DE CONNEXION -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <div class="login-icon">🔒</div>
+    <h2>Administration B'Expert SAV</h2>
+    <p class="login-sub">Accès protégé — saisissez le mot de passe administrateur.</p>
+    <form id="loginForm" onsubmit="return verifierMotDePasse(event)">
+      <input type="password" id="passwordInput" placeholder="Mot de passe" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-primary" id="loginBtn">Se connecter</button>
+      <p class="login-error" id="loginError"></p>
+    </form>
+  </div>
+</div>
+
+<!-- CONTENU ADMIN (masqué tant que non authentifié) -->
+<div id="adminContent" class="admin-hidden">
+
 <header>
   <h1><span class="icon">🛠️</span> B'Expert <span class="accent-word">SAV</span> — Admin</h1>
-  <a href="index.html" class="back-to-app">← Retour au diagnostic</a>
+  <div class="header-actions">
+    <button onclick="deconnecter()" class="admin-link" style="cursor:pointer;border:1px solid #3a3a3c;background:transparent;">🔓 Déconnexion</button>
+    <a href="index.html" class="back-to-app">← Retour au diagnostic</a>
+  </div>
 </header>
 
 <main class="admin-main">
@@ -152,10 +172,13 @@
 
 </main>
 
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
+<script src="admin-auth.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

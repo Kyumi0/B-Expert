@@ -1,3 +1,78 @@
+/* ==========================================================
+   Ecran de connexion
+   ========================================================== */
+.login-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--header-bg);
+  padding: 20px;
+}
+
+.login-box {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 40px 32px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+
+.login-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+.login-box h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  color: var(--text);
+}
+
+.login-sub {
+  color: var(--text-dim);
+  font-size: 13.5px;
+  margin: 0 0 24px;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-light);
+  color: var(--text);
+  font-size: 15px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.login-box input:focus {
+  outline: 2px solid var(--boulanger-orange);
+  border-color: var(--boulanger-orange);
+}
+
+.login-box .btn {
+  width: 100%;
+}
+
+.login-error {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  margin: 12px 0 0;
+  min-height: 18px;
+}
+
+.admin-hidden {
+  display: none !important;
+}
+
+/* ==========================================================
+   Espace administration
+   ========================================================== */
 .back-to-app {
   color: #fff;
   background: var(--boulanger-orange);

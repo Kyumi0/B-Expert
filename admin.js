@@ -1,6 +1,8 @@
 /* =========================================================
    B'EXPERT SAV — Administration du référentiel
    Ecriture directe dans Supabase (diag_familles, diag_symptomes, diag_tests)
+   L'appel a chargerTout() est declenche par admin-auth.js
+   apres verification du mot de passe.
    ========================================================= */
 
 let CACHE = { familles: [], symptomes: [], tests: [] };
@@ -251,8 +253,3 @@ async function ajouterTest(event) {
   await chargerTout();
   return false;
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-  switchTab('familles');
-  chargerTout();
-});
