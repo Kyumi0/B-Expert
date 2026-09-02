@@ -14,6 +14,11 @@ function estAuthentifie() {
 function afficherEcranAdmin() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('adminContent').classList.remove('admin-hidden');
+  if (typeof chargerTout === 'function') {
+    chargerTout();
+  } else {
+    console.error("chargerTout() introuvable — admin.js n'est peut-être pas chargé.");
+  }
 }
 
 function afficherEcranConnexion() {
@@ -43,7 +48,6 @@ async function verifierMotDePasse(event) {
     if (result.ok) {
       sessionStorage.setItem(SESSION_KEY, 'true');
       afficherEcranAdmin();
-      if (typeof chargerTout === 'function') chargerTout();
     } else {
       errorEl.textContent = 'Mot de passe incorrect.';
       document.getElementById('passwordInput').value = '';
