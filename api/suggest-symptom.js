@@ -1,8 +1,8 @@
-// Fonction serverless Vercel — proxy vers Groq pour la suggestion de symptôme
-// Placer ce fichier dans api/suggest-symptom.js à la racine du projet.
+// Fonction serverless Vercel — proxy vers Groq pour la recherche de symptome
+// Placer ce fichier dans api/suggest-symptom.js a la racine du projet.
 // Configurer la variable d'environnement GROQ_API_KEY dans Vercel :
 //   Dashboard Vercel > Projet > Settings > Environment Variables
-//   Nom : GROQ_API_KEY   Valeur : votre clé Groq   Environnements : Production, Preview, Development
+//   Nom : GROQ_API_KEY   Valeur : votre cle Groq   Environnements : Production, Preview, Development
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -40,10 +40,10 @@ ${listeSymptomes}
 
 Règles :
 - Si un symptôme de la liste correspond clairement ou raisonnablement à la description, renvoie son index et laisse "piste" à null.
-- Si AUCUN symptôme de la liste ne correspond (description trop différente, panne non couverte par le référentiel), renvoie "index": -1 et remplis le champ "piste" avec une proposition de diagnostic construite par toi : une cause probable plausible et une liste de 2 à 3 tests concrets et actionnables qu'un vendeur en magasin peut réaliser avec le client, dans le même style que le référentiel (phrases courtes, impératif, orientées action). Précise aussi une "orientation" indicative ("atelier" ou "echange") si tu peux raisonnablement l'estimer, sinon "indetermine".
+- Si AUCUN symptôme de la liste ne correspond (description trop différente, panne non couverte par le référentiel), renvoie "index": -1 et remplis le champ "piste" avec une proposition de diagnostic construite par toi : une cause probable plausible, formulée exactement comme une cause probable de référentiel technique (une phrase factuelle, sans mention d'intelligence artificielle ni de generation automatique), et une liste de 2 à 4 tests concrets et actionnables qu'un vendeur en magasin peut réaliser avec le client, dans le même style que le référentiel (phrases courtes, impératif, orientées action, sans mention d'IA). Choisis aussi la valeur "orientation" la plus adaptée parmi exactement ces trois valeurs : "atelier" (envoi en réparation), "echange" (échange comptoir possible sur un produit à faible valeur), "hors_garantie" (usure normale, casse accidentelle ou défaut non couvert). Si tu ne peux pas trancher avec certitude, choisis "atelier" par défaut.
 
 Réponds UNIQUEMENT avec un objet JSON strictement de cette forme, sans texte autour :
-{"index": <numéro du symptôme le plus proche, ou -1>, "confiance": <"haute"|"moyenne"|"faible">, "explication": "<une phrase courte expliquant le choix>", "piste": null OU {"cause_probable": "<texte>", "tests": ["<test 1>", "<test 2>", "<test 3 optionnel>"], "orientation": "<atelier|echange|indetermine>"}}`;
+{"index": <numéro du symptôme le plus proche, ou -1>, "piste": null OU {"cause_probable": "<texte factuel, sans mention d'IA>", "tests": ["<test 1>", "<test 2>", "<test 3 optionnel>", "<test 4 optionnel>"], "orientation": "<atelier|echange|hors_garantie>"}}`;
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -65,32 +65,32 @@ Réponds UNIQUEMENT avec un objet JSON strictement de cette forme, sans texte au
       const errText = await response.text();
       console.error('Erreur API Groq:', response.status, errText);
       if (response.status === 429) {
-        return res.status(429).json({ ok: false, error: 'Service IA temporairement saturé, réessayez dans une minute' });
+        return res.status(429).json({ ok: false, error: 'Service de recherche temporairement saturé, réessayez dans une minute' });
       }
       if (response.status === 401) {
-        return res.status(502).json({ ok: false, error: 'Clé API Groq invalide ou expirée' });
+        return res.status(502).json({ ok: false, error: 'Clé API invalide ou expirée' });
       }
-      return res.status(502).json({ ok: false, error: 'Erreur du service IA' });
+      return res.status(502).json({ ok: false, error: 'Recherche indisponible pour le moment' });
     }
 
     const data = await response.json();
     const content = data.choices?.[0]?.message?.content;
 
     if (!content) {
-      return res.status(502).json({ ok: false, error: 'Réponse IA vide' });
+      return res.status(502).json({ ok: false, error: 'Réponse vide' });
     }
 
     let parsed;
     try {
       parsed = JSON.parse(content);
     } catch (e) {
-      console.error('Réponse IA non-JSON:', content);
-      return res.status(502).json({ ok: false, error: 'Réponse IA invalide' });
+      console.error('Réponse non-JSON:', content);
+      return res.status(502).json({ ok: false, error: 'Réponse invalide' });
     }
 
     return res.status(200).json({ ok: true, suggestion: parsed });
   } catch (err) {
     console.error('Erreur appel Groq:', err);
-    return res.status(500).json({ ok: false, error: 'Erreur de connexion au service IA' });
+    return res.status(500).json({ ok: false, error: 'Erreur de connexion au service de recherche' });
   }
 }
