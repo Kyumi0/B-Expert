@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>B'Expert SAV</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="touch.css">
+</head>
+<body>
+
+<header>
+  <h1><span class="icon">🛠️</span> B'Expert <span class="accent-word">SAV</span></h1>
+  <div class="header-actions">
+    <a href="index.html" class="admin-link">🏠 Accueil</a>
+    <a href="admin.html" class="admin-link">⚙ Administration</a>
+    <button id="resetBtn" onclick="resetAll()">↺ Nouveau diagnostic</button>
+  </div>
+</header>
+
+<div class="breadcrumb" id="breadcrumb"></div>
+
+<main>
+
+  <!-- ETAPE 1 : FAMILLE -->
+  <section class="step active" id="step-famille">
+    <div class="cat-tabs" id="catTabs"></div>
+    <input type="text" class="search-box" id="familySearch" placeholder="Rechercher un produit (ex: lave-linge, TV, four...)">
+    <div class="grid" id="familyGrid"></div>
+  </section>
+
+  <!-- ETAPE 2 : APPAREIL -->
+  <section class="step" id="step-appareil">
+    <div class="back-link" onclick="goToStep('famille')">← Retour aux familles</div>
+    <div class="panel-title" id="appareilTitle"></div>
+    <div class="panel-sub">Sélectionnez l'appareil précis dont vous vous occupez.</div>
+    <div class="grid" id="appareilGrid"></div>
+  </section>
+
+  <!-- ETAPE 3 : SYMPTOME -->
+  <section class="step" id="step-symptome">
+    <div class="back-link" onclick="goToStep('appareil')">← Retour aux appareils</div>
+    <div class="panel-title" id="symptomTitle"></div>
+    <div class="panel-sub" id="symptomSub"></div>
+    <div id="symptomList"></div>
+  </section>
+
+  <!-- ETAPE 4 : CHECKLIST -->
+  <section class="step" id="step-checklist">
+    <div class="back-link" onclick="goToStep('symptome')">← Retour aux symptômes</div>
+    <div class="panel-title" id="checklistTitle"></div>
+    <div class="panel-sub">Effectuez chaque test avec le client. Cochez uniquement les tests réalisés qui n'ont <strong>pas résolu</strong> le problème.</div>
+    <ul class="checklist" id="checklistItems"></ul>
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="markResolved()">✓ Problème résolu par un test</button>
+      <button class="btn btn-primary" id="confirmBreakdown" onclick="showResult()" disabled>Confirmer la panne →</button>
+    </div>
+  </section>
+
+  <!-- ETAPE 5 : RESULTAT -->
+  <section class="step" id="step-result">
+    <div class="back-link" onclick="goToStep('checklist')">← Revenir à la checklist</div>
+    <div id="resultContent"></div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

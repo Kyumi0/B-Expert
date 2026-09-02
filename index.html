@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>B'Expert SAV</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="accueil.css">
 <link rel="stylesheet" href="touch.css">
 </head>
 <body>
@@ -12,61 +13,105 @@
 <header>
   <h1><span class="icon">🛠️</span> B'Expert <span class="accent-word">SAV</span></h1>
   <div class="header-actions">
-    <a href="accueil.html" class="admin-link">🏠 Accueil</a>
+    <a href="index.html" class="admin-link admin-link-current">🏠 Accueil</a>
     <a href="admin.html" class="admin-link">⚙ Administration</a>
-    <button id="resetBtn" onclick="resetAll()">↺ Nouveau diagnostic</button>
   </div>
 </header>
 
-<div class="breadcrumb" id="breadcrumb"></div>
+<main class="hero-main">
 
-<main>
-
-  <!-- ETAPE 1 : FAMILLE -->
-  <section class="step active" id="step-famille">
-    <div class="cat-tabs" id="catTabs"></div>
-    <input type="text" class="search-box" id="familySearch" placeholder="Rechercher un produit (ex: lave-linge, TV, four...)">
-    <div class="grid" id="familyGrid"></div>
+  <section class="hero">
+    <div class="hero-icon">🛠️</div>
+    <h1 class="hero-title">Bienvenue sur B'Expert <span class="accent-word">SAV</span></h1>
+    <p class="hero-subtitle">L'outil d'aide au diagnostic et au filtrage des pannes, pensé pour les équipes Boulanger.</p>
+    <a href="diagnostic.html" class="btn-hero">▶ Démarrer un diagnostic</a>
   </section>
 
-  <!-- ETAPE 2 : APPAREIL -->
-  <section class="step" id="step-appareil">
-    <div class="back-link" onclick="goToStep('famille')">← Retour aux familles</div>
-    <div class="panel-title" id="appareilTitle"></div>
-    <div class="panel-sub">Sélectionnez l'appareil précis dont vous vous occupez.</div>
-    <div class="grid" id="appareilGrid"></div>
+  <section class="explanation">
+    <h2>À quoi sert B'Expert SAV ?</h2>
+    <p>
+      B'Expert SAV guide chaque vendeur pas à pas pour qualifier une panne client avant de créer un dossier
+      service après-vente. L'objectif est simple : <strong>éviter d'envoyer en station technique des produits
+      qui ne sont pas réellement en panne</strong>, en réalisant en magasin les vérifications de base qui
+      résolvent une part significative des cas (branchement, réglages, filtres, redémarrage, etc.).
+    </p>
   </section>
 
-  <!-- ETAPE 3 : SYMPTOME -->
-  <section class="step" id="step-symptome">
-    <div class="back-link" onclick="goToStep('appareil')">← Retour aux appareils</div>
-    <div class="panel-title" id="symptomTitle"></div>
-    <div class="panel-sub" id="symptomSub"></div>
-    <div id="symptomList"></div>
-  </section>
-
-  <!-- ETAPE 4 : CHECKLIST -->
-  <section class="step" id="step-checklist">
-    <div class="back-link" onclick="goToStep('symptome')">← Retour aux symptômes</div>
-    <div class="panel-title" id="checklistTitle"></div>
-    <div class="panel-sub">Effectuez chaque test avec le client. Cochez uniquement les tests réalisés qui n'ont <strong>pas résolu</strong> le problème.</div>
-    <ul class="checklist" id="checklistItems"></ul>
-    <div class="action-row">
-      <button class="btn btn-secondary" onclick="markResolved()">✓ Problème résolu par un test</button>
-      <button class="btn btn-primary" id="confirmBreakdown" onclick="showResult()" disabled>Confirmer la panne →</button>
+  <section class="steps-explanation">
+    <h2>Comment ça marche</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-icon">📦</div>
+        <h3>Famille produit</h3>
+        <p>Choisissez la famille concernée : électroménager (froid, lavage, cuisson...) ou multimédia (TV, son, informatique...).</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-icon">🔍</div>
+        <h3>Appareil précis</h3>
+        <p>Sélectionnez l'appareil exact du client parmi la liste proposée pour affiner le diagnostic.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-icon">⚠️</div>
+        <h3>Symptôme</h3>
+        <p>Indiquez la panne décrite par le client parmi les symptômes les plus courants pour cet appareil.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <div class="step-icon">✅</div>
+        <h3>Vérifications</h3>
+        <p>Réalisez chaque test de pré-diagnostic avec le client : branchement, réglages, filtres, redémarrage...</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">5</div>
+        <div class="step-icon">📋</div>
+        <h3>Résultat & copie</h3>
+        <p>Obtenez un diagnostic clair (résolu ou panne confirmée) prêt à copier dans votre outil de gestion SAV.</p>
+      </div>
     </div>
   </section>
 
-  <!-- ETAPE 5 : RESULTAT -->
-  <section class="step" id="step-result">
-    <div class="back-link" onclick="goToStep('checklist')">← Revenir à la checklist</div>
-    <div id="resultContent"></div>
+  <section class="benefits">
+    <h2>Pourquoi l'utiliser</h2>
+    <div class="benefits-grid">
+      <div class="benefit-item">
+        <div class="benefit-icon">🚫</div>
+        <div>
+          <h3>Moins de fausses pannes</h3>
+          <p>Filtre les produits qui fonctionnent en réalité, avant tout envoi atelier inutile.</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">⏱️</div>
+        <div>
+          <h3>Gain de temps</h3>
+          <p>Un parcours guidé en quelques clics, sans avoir à mémoriser les procédures de chaque famille.</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">📎</div>
+        <div>
+          <h3>Traçabilité</h3>
+          <p>Chaque diagnostic est enregistré et peut être copié directement dans votre logiciel interne.</p>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-icon">🔧</div>
+        <div>
+          <h3>Référentiel évolutif</h3>
+          <p>Ajoutez ou modifiez familles, appareils, diagnostics et tests depuis l'espace administration.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <a href="diagnostic.html" class="btn-hero">▶ Démarrer un diagnostic</a>
   </section>
 
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
-<script src="script.js"></script>
 </body>
 </html>
