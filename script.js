@@ -25,6 +25,55 @@ const ORIENTATIONS_INFO = {
   }
 };
 
+/* =========================================================
+   Correspondance icônes par mots-clés (familles et appareils)
+   Fonctionne sur les données existantes ET les nouvelles
+   familles/appareils ajoutés depuis l'administration.
+   ========================================================= */
+const ICONES_MOTSCLES = [
+  { mots: ['froid', 'réfrigérat', 'refrigerat', 'congélat', 'congelat', 'cave à vin', 'cave a vin'], icone: '❄️' },
+  { mots: ['lavage', 'lave-linge', 'lave linge', 'sèche-linge', 'seche-linge', 'sèche linge'], icone: '🧺' },
+  { mots: ['vaisselle'], icone: '🍽️' },
+  { mots: ['cuisson', 'four', 'plaque', 'induction', 'vitrocéramique', 'vitroceramique', 'gaz', 'cuisinière', 'cuisiniere'], icone: '🔥' },
+  { mots: ['hotte'], icone: '💨' },
+  { mots: ['micro-ondes', 'micro ondes'], icone: '📡' },
+  { mots: ['petit électroménager', 'petit electromenager', 'robot', 'cafetière', 'cafetiere', 'expresso', 'bouilloire', 'mixeur', 'blender', 'grille-pain', 'grille pain', 'friteuse'], icone: '☕' },
+  { mots: ['aspirateur'], icone: '🧹' },
+  { mots: ['téléviseur', 'televiseur', 'tv led', 'tv oled', 'tv qled', 'vidéoprojecteur', 'videoprojecteur'], icone: '📺' },
+  { mots: ['son', 'barre de son', 'enceinte', 'casque audio', 'hi-fi', 'hifi', 'ampli', 'home cinéma', 'home cinema'], icone: '🔊' },
+  { mots: ['informatique', 'pc portable', 'pc fixe', 'ordinateur', 'écran pc', 'ecran pc'], icone: '💻' },
+  { mots: ['imprimante'], icone: '🖨️' },
+  { mots: ['tablette'], icone: '📱' },
+  { mots: ['disque dur', 'ssd'], icone: '💾' },
+  { mots: ['téléphonie', 'telephonie', 'smartphone', 'téléphone', 'telephone', 'dect'], icone: '📱' },
+  { mots: ['montre connectée', 'montre connectee'], icone: '⌚' },
+  { mots: ['écouteurs', 'ecouteurs'], icone: '🎧' },
+  { mots: ['climatisation', 'climatiseur'], icone: '🌡️' },
+  { mots: ['chauffage', 'radiateur'], icone: '🔥' },
+  { mots: ['gaming', 'console'], icone: '🎮' },
+  { mots: ['photo', 'appareil photo', 'caméra', 'camera'], icone: '📷' },
+  { mots: ['domotique', 'connecté', 'connecte'], icone: '🏠' }
+];
+
+const ICONE_DEFAUT_FAMILLE = '🔧';
+const ICONE_DEFAUT_APPAREIL = '📦';
+
+function trouverIcone(libelle, defaut) {
+  const l = libelle.toLowerCase();
+  for (const entry of ICONES_MOTSCLES) {
+    if (entry.mots.some(mot => l.includes(mot))) return entry.icone;
+  }
+  return defaut;
+}
+
+function iconeFamille(nom) {
+  return trouverIcone(nom, ICONE_DEFAUT_FAMILLE);
+}
+
+function iconeAppareil(nom) {
+  return trouverIcone(nom, ICONE_DEFAUT_APPAREIL);
+}
+
 async function chargerReferentiel() {
   const grid = document.getElementById('familyGrid');
   grid.innerHTML = '<div class="loading-state">Chargement du référentiel de diagnostic...</div>';
@@ -126,6 +175,7 @@ function renderFamilyGrid(filter = "") {
   }
   grid.innerHTML = familles.map(fam => `
     <div class="card" onclick="selectFamille('${fam.id}')">
+      <div class="card-icon">${iconeFamille(fam.nom)}</div>
       <h3>${fam.nom}</h3>
     </div>
   `).join('');
@@ -145,6 +195,7 @@ function selectFamille(id) {
   document.getElementById('appareilTitle').textContent = famille.nom;
   document.getElementById('appareilGrid').innerHTML = famille.produits.map(p => `
     <div class="card" onclick="selectAppareil('${p.replace(/'/g, "\\'")}')">
+      <div class="card-icon">${iconeAppareil(p)}</div>
       <h3>${p}</h3>
     </div>
   `).join('');
