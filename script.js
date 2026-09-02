@@ -10,7 +10,7 @@ let state = { categorie: "Tous", familleId: null, appareil: null, symptomeIndex:
 const ORIENTATIONS_INFO = {
   atelier: {
     label: "Envoi station technique",
-    desc: "Tous les tests ont été réalisés sans résoudre le problème. La panne est confirmée : créez le dossier SAV et orientez le produit vers l'atelier technique.",
+    desc: "Un ou plusieurs tests de pré-diagnostic n'ont pas résolu le problème. La panne est confirmée : créez le dossier SAV et orientez le produit vers l'atelier technique.",
     cls: "atelier"
   },
   echange: {
@@ -236,10 +236,8 @@ function selectSymptome(index) {
 function toggleCheck(i) {
   state.checked[i] = !state.checked[i];
   document.getElementById('check-' + i).classList.toggle('checked', state.checked[i]);
-  const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
-  const total = famille.symptomes[state.symptomeIndex].tests.length;
   const doneCount = Object.values(state.checked).filter(Boolean).length;
-  document.getElementById('confirmBreakdown').disabled = doneCount < total;
+  document.getElementById('confirmBreakdown').disabled = doneCount < 1;
 }
 
 function markResolved() {
@@ -255,6 +253,10 @@ function showResult() {
 function formatDateFr() {
   const d = new Date();
   return d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function getTestsRealises(symptome) {
+  return symptome.tests.filter((t, i) => state.checked[i]);
 }
 
 function buildDiagnosticTexteResolu(famille, appareil, symptome, commentaire) {
@@ -276,15 +278,16 @@ function buildDiagnosticTexteResolu(famille, appareil, symptome, commentaire) {
 
 function buildDiagnosticTextePanne(famille, appareil, symptome, commentaire) {
   const info = ORIENTATIONS_INFO[symptome.orientation];
+  const testsRealises = getTestsRealises(symptome);
   let texte = `DIAGNOSTIC B'EXPERT SAV — ${formatDateFr()}\n`;
   texte += `================================================\n\n`;
   texte += `Appareil : ${appareil} (${famille.nom})\n`;
   texte += `Libellé de la panne : ${symptome.symptome}\n\n`;
-  texte += `Vérification technique :\n`;
-  symptome.tests.forEach((t, i) => {
+  texte += `Vérification technique (tests réalisés n'ayant pas résolu le problème) :\n`;
+  testsRealises.forEach((t, i) => {
     texte += `  ${i + 1}. ${t}\n`;
   });
-  texte += `\nPanne constatée : OUI — confirmée après réalisation de tous les tests de pré-diagnostic\n`;
+  texte += `\nPanne constatée : OUI — confirmée après réalisation des tests de pré-diagnostic ci-dessus\n`;
   texte += `Cause probable : ${symptome.cause}\n`;
   texte += `Orientation : ${info.label}\n`;
   if (commentaire && commentaire.trim()) {
@@ -322,7 +325,8 @@ function renderResult(resolved) {
   }
 
   const info = ORIENTATIONS_INFO[symptome.orientation];
-  const testsFaits = symptome.tests.map(t => `<li>${t}</li>`).join('');
+  const testsRealises = getTestsRealises(symptome);
+  const testsFaits = testsRealises.map(t => `<li>${t}</li>`).join('');
   const texteInitial = buildDiagnosticTextePanne(famille, appareil, symptome, '');
 
   container.innerHTML = `
@@ -338,7 +342,7 @@ function renderResult(resolved) {
         Famille : ${famille.nom}<br>
         Appareil : ${appareil}<br>
         Symptôme : ${symptome.symptome}<br>
-        Tous les tests suivants ont été réalisés sans succès :
+        Tests réalisés n'ayant pas résolu le problème :
       </div>
       <ul>${testsFaits}</ul>
     </div>
@@ -390,6 +394,7 @@ function copierDiagnostic(panneConstatee) {
 async function enregistrerHistorique(resolu, commentaire) {
   const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
   const symptome = famille.symptomes[state.symptomeIndex];
+  const testsRealises = resolu ? symptome.tests : getTestsRealises(symptome);
 
   const payload = {
     famille_id: famille.id,
@@ -399,7 +404,7 @@ async function enregistrerHistorique(resolu, commentaire) {
     appareil: state.appareil || '',
     resolu: resolu,
     orientation: resolu ? null : symptome.orientation,
-    tests_realises: symptome.tests,
+    tests_realises: testsRealises,
     notes: commentaire || ''
   };
 
