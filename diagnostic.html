@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="touch.css">
 <link rel="stylesheet" href="sidebar.css">
+<link rel="stylesheet" href="ai.css">
 </head>
 <body>
 
@@ -56,6 +57,17 @@
     <div class="back-link" onclick="goToStep('appareil')">← Retour aux appareils</div>
     <div class="panel-title" id="symptomTitle"></div>
     <div class="panel-sub" id="symptomSub"></div>
+
+    <div class="ai-box">
+      <div class="ai-box-header">🤖 Aide au diagnostic IA</div>
+      <p class="ai-box-desc">Décrivez la panne avec les mots du client, l'IA vous suggère le symptôme correspondant.</p>
+      <div class="ai-input-row">
+        <input type="text" id="aiDescription" placeholder="Ex: le lave-linge fait un bruit bizarre et n'essore plus...">
+        <button class="btn btn-primary" id="aiSuggestBtn" onclick="suggererSymptomeIA()">Suggérer</button>
+      </div>
+      <div id="aiResult"></div>
+    </div>
+
     <div id="symptomList"></div>
   </section>
 
@@ -85,6 +97,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="script.js"></script>
+<script src="ai.js"></script>
 <script src="sidebar.js"></script>
 </body>
 </html>
