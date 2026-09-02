@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="admin.css">
 <link rel="stylesheet" href="touch.css">
+<link rel="stylesheet" href="sidebar.css">
 </head>
 <body>
 
@@ -27,15 +28,25 @@
 <!-- CONTENU ADMIN (masqué tant que non authentifié) -->
 <div id="adminContent" class="admin-hidden">
 
-<header>
-  <h1><span class="icon">🛠️</span> B'Expert <span class="accent-word">SAV</span> — Admin</h1>
-  <div class="header-actions">
-    <a href="accueil.html" class="admin-link">🏠 Accueil</a>
-    <button onclick="deconnecter()" class="admin-link" style="cursor:pointer;border:1px solid #3a3a3c;background:transparent;">🔓 Déconnexion</button>
-    <a href="index.html" class="back-to-app">← Retour au diagnostic</a>
-  </div>
-</header>
+<button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="icon">🛠️</span>
+    <h1>B'Expert <span class="accent-word">SAV</span></h1>
+  </div>
+  <div class="sidebar-nav">
+    <a href="index.html" class="sidebar-link"><span class="link-icon">🏠</span> Accueil</a>
+    <a href="diagnostic.html" class="sidebar-link"><span class="link-icon">🛠️</span> Diagnostic</a>
+    <a href="admin.html" class="sidebar-link active"><span class="link-icon">⚙️</span> Administration</a>
+  </div>
+  <div class="sidebar-footer">
+    <button class="sidebar-action-btn secondary" onclick="deconnecter()">🔓 Déconnexion</button>
+  </div>
+</nav>
+
+<div class="page-content">
 <main class="admin-main">
 
   <div class="admin-tabs">
@@ -173,6 +184,7 @@
   </section>
 
 </main>
+</div>
 
 </div>
 
@@ -182,5 +194,6 @@
 <script src="config.js"></script>
 <script src="admin-auth.js"></script>
 <script src="admin.js"></script>
+<script src="sidebar.js"></script>
 </body>
 </html>
