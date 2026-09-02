@@ -127,8 +127,6 @@ function renderFamilyGrid(filter = "") {
   grid.innerHTML = familles.map(fam => `
     <div class="card" onclick="selectFamille('${fam.id}')">
       <h3>${fam.nom}</h3>
-      <p>${fam.produits.slice(0, 4).join(', ')}${fam.produits.length > 4 ? '…' : ''}</p>
-      <span class="tag">${fam.categorie} · ${fam.symptomes.length} symptômes</span>
     </div>
   `).join('');
 }
@@ -148,7 +146,6 @@ function selectFamille(id) {
   document.getElementById('appareilGrid').innerHTML = famille.produits.map(p => `
     <div class="card" onclick="selectAppareil('${p.replace(/'/g, "\\'")}')">
       <h3>${p}</h3>
-      <span class="tag">${famille.categorie}</span>
     </div>
   `).join('');
 
@@ -219,7 +216,7 @@ function buildDiagnosticTexteResolu(famille, appareil, symptome, commentaire) {
     texte += `  ${i + 1}. ${t}\n`;
   });
   texte += `\nPanne constatée : NON — résolue lors du pré-diagnostic en magasin\n`;
-  texte += `Conclusion : aucune panne avérée, dossier à classer en résolu\n`;
+  texte += `Conclusion : aucune panne avérée, dossier à classer en résolu / NFF (non facturation forfaitaire)\n`;
   if (commentaire && commentaire.trim()) {
     texte += `\nCommentaire : ${commentaire.trim()}\n`;
   }
