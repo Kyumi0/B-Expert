@@ -46,8 +46,8 @@ async function chargerTout() {
     remplirSymptomesPourTest();
     afficherTestsExistants();
   } catch (err) {
-    console.error('Erreur de chargement admin B\\'Expert SAV:', err);
-    showToast('Erreur de chargement : ' + (err.message || 'connexion Supabase impossible'), true);
+    console.error("Erreur de chargement admin B'Expert SAV:", err);
+    showToast("Erreur de chargement : " + (err.message || "connexion Supabase impossible"), true);
     document.getElementById('listeFamilles').innerHTML =
       '<p class="item-meta">Erreur de chargement. Ouvrez la console (F12) pour le détail : ' + (err.message || err) + '</p>';
   }
