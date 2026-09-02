@@ -1,5 +1,5 @@
 // Fonction serverless Vercel — vérifie le mot de passe admin de B'Expert SAV
-// Placer ce fichier dans le dossier /api à la racine du projet Vercel : api/verify-password.js
+// Ce fichier doit rester dans /api pour que Vercel le déploie comme fonction serverless.
 // Configurer la variable d'environnement ADMIN_PASSWORD dans Vercel :
 //   Dashboard Vercel > Projet > Settings > Environment Variables
 //   Nom : ADMIN_PASSWORD   Valeur : votre mot de passe   Environnements : Production, Preview, Development
