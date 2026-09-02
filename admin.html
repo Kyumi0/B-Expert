@@ -8,8 +8,20 @@
 <link rel="stylesheet" href="admin.css">
 <link rel="stylesheet" href="touch.css">
 <link rel="stylesheet" href="sidebar.css">
+<style>
+.sidebar-logo {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+</style>
 </head>
 <body>
+
 
 <!-- ECRAN DE CONNEXION -->
 <div id="loginScreen" class="login-screen">
@@ -25,15 +37,18 @@
   </div>
 </div>
 
+
 <!-- CONTENU ADMIN (masqué tant que non authentifié) -->
 <div id="adminContent" class="admin-hidden app-shell">
+
 
 <button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
+
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-brand">
-    <span class="icon">🛠️</span>
+    <img src="assets/logo.svg" class="sidebar-logo" width="34" height="34" alt="B'Expert SAV">
     <h1>B'Expert <span class="accent-word">SAV</span></h1>
   </div>
   <div class="sidebar-nav">
@@ -46,8 +61,10 @@
   </div>
 </nav>
 
+
 <div class="page-content">
 <main class="admin-main">
+
 
   <div class="admin-tabs">
     <div class="admin-tab active" data-tab="familles" onclick="switchTab('familles')">Familles</div>
@@ -55,6 +72,7 @@
     <div class="admin-tab" data-tab="symptomes" onclick="switchTab('symptomes')">Diagnostics (symptômes)</div>
     <div class="admin-tab" data-tab="tests" onclick="switchTab('tests')">Points de vérification</div>
   </div>
+
 
   <!-- ONGLET FAMILLES -->
   <section class="admin-panel active" id="panel-familles">
@@ -89,6 +107,7 @@
     </div>
   </section>
 
+
   <!-- ONGLET APPAREILS -->
   <section class="admin-panel" id="panel-appareils">
     <div class="admin-card">
@@ -110,6 +129,7 @@
       <div id="listeAppareils" class="admin-list"></div>
     </div>
   </section>
+
 
   <!-- ONGLET SYMPTOMES / DIAGNOSTICS -->
   <section class="admin-panel" id="panel-symptomes">
@@ -149,6 +169,7 @@
     </div>
   </section>
 
+
   <!-- ONGLET TESTS -->
   <section class="admin-panel" id="panel-tests">
     <div class="admin-card">
@@ -183,12 +204,16 @@
     </div>
   </section>
 
+
 </main>
 </div>
 
+
 </div>
 
+
 <div id="toast" class="toast"></div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
