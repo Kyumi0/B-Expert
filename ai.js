@@ -1,8 +1,23 @@
 /* =========================================================
-   B'EXPERT SAV — Aide au diagnostic par IA (Groq)
+   B'EXPERT SAV — Recherche assistee de symptome
    Appel via la fonction serverless Vercel /api/suggest-symptom
-   qui protege la cle API Groq (jamais exposee au client).
+   qui protege la cle API cote serveur (jamais exposee au client).
+   Le resultat s'integre au flux normal (selectSymptome / showResult)
+   pour produire un diagnostic strictement identique aux diagnostics
+   references, y compris quand le symptome n'existe pas encore.
    ========================================================= */
+
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('aiDescription');
+  if (input) {
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        suggererSymptomeIA();
+      }
+    });
+  }
+});
 
 async function suggererSymptomeIA() {
   const description = document.getElementById('aiDescription').value.trim();
@@ -10,7 +25,7 @@ async function suggererSymptomeIA() {
   const btn = document.getElementById('aiSuggestBtn');
 
   if (!description) {
-    resultEl.innerHTML = '<p class="ai-error">Décrivez la panne avant de lancer la suggestion.</p>';
+    resultEl.innerHTML = '<p class="ai-error">Décrivez la panne avant de lancer la recherche.</p>';
     return;
   }
 
@@ -23,8 +38,8 @@ async function suggererSymptomeIA() {
   const symptomesLibelles = famille.symptomes.map(s => s.symptome);
 
   btn.disabled = true;
-  btn.textContent = 'Analyse...';
-  resultEl.innerHTML = '<p class="ai-loading">🤖 Analyse de la description en cours...</p>';
+  btn.textContent = 'Recherche...';
+  resultEl.innerHTML = '<p class="ai-loading">Recherche du symptôme correspondant...</p>';
 
   try {
     const response = await fetch('/api/suggest-symptom', {
@@ -36,32 +51,45 @@ async function suggererSymptomeIA() {
     const data = await response.json();
 
     if (!data.ok) {
-      resultEl.innerHTML = `<p class="ai-error">Erreur : ${data.error || 'suggestion indisponible'}</p>`;
+      resultEl.innerHTML = `<p class="ai-error">${data.error || 'Recherche indisponible pour le moment.'}</p>`;
       return;
     }
 
-    const { index, confiance, explication } = data.suggestion;
+    const { index, piste } = data.suggestion;
+    const symptomeValide = index !== undefined && index !== null && index >= 0 && index < symptomesLibelles.length;
 
-    if (index === -1 || index === undefined || index < 0 || index >= symptomesLibelles.length) {
-      resultEl.innerHTML = `<p class="ai-empty">Aucun symptôme existant ne correspond clairement. ${explication || ''} Parcourez la liste ci-dessous ou reformulez la description.</p>`;
+    if (symptomeValide) {
+      resultEl.innerHTML = '';
+      selectSymptome(index);
       return;
     }
 
-    const symptomeSuggere = symptomesLibelles[index];
-    const niveauConfiance = confiance || 'moyenne';
+    if (piste && piste.cause_probable) {
+      const testsPiste = Array.isArray(piste.tests) ? piste.tests : [];
+      const orientationPiste = ['atelier', 'echange', 'hors_garantie'].includes(piste.orientation)
+        ? piste.orientation
+        : 'atelier';
 
-    resultEl.innerHTML = `
-      <div class="ai-suggestion ${niveauConfiance}">
-        <div class="ai-suggestion-text">
-          <div class="ai-suggestion-title">${symptomeSuggere} <span class="ai-confidence-badge ${niveauConfiance}">${niveauConfiance}</span></div>
-          <div class="ai-suggestion-meta">${explication || ''}</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="selectSymptome(${index})">Utiliser ce symptôme →</button>
-      </div>
-    `;
+      const symptomeGenere = {
+        id: null,
+        symptome: description.charAt(0).toUpperCase() + description.slice(1),
+        cause: piste.cause_probable,
+        orientation: orientationPiste,
+        tests: testsPiste
+      };
+
+      const indexGenere = famille.symptomes.length;
+      famille.symptomes.push(symptomeGenere);
+
+      resultEl.innerHTML = '';
+      selectSymptome(indexGenere);
+      return;
+    }
+
+    resultEl.innerHTML = '<p class="ai-empty">Aucun symptôme correspondant trouvé. Parcourez la liste ci-dessous ou reformulez la description.</p>';
   } catch (err) {
-    console.error('Erreur suggestion IA:', err);
-    resultEl.innerHTML = '<p class="ai-error">Erreur de connexion au service IA. Réessayez ou parcourez la liste manuellement.</p>';
+    console.error('Erreur recherche symptome:', err);
+    resultEl.innerHTML = '<p class="ai-error">Erreur de connexion. Réessayez ou parcourez la liste manuellement.</p>';
   } finally {
     btn.disabled = false;
     btn.textContent = 'Suggérer';

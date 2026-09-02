@@ -49,64 +49,6 @@
   margin-top: 14px;
 }
 
-.ai-suggestion {
-  background: var(--panel);
-  border: 2px solid var(--ok);
-  border-radius: 10px;
-  padding: 14px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.ai-suggestion.faible {
-  border-color: var(--boulanger-orange);
-}
-
-.ai-suggestion-text {
-  flex: 1;
-  min-width: 200px;
-}
-
-.ai-suggestion-title {
-  font-weight: 600;
-  color: var(--text);
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-
-.ai-suggestion-meta {
-  font-size: 12px;
-  color: var(--text-dim);
-}
-
-.ai-confidence-badge {
-  display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 2px 8px;
-  border-radius: 10px;
-  margin-left: 6px;
-}
-
-.ai-confidence-badge.haute {
-  background: var(--ok);
-  color: #fff;
-}
-
-.ai-confidence-badge.moyenne {
-  background: var(--boulanger-orange);
-  color: #fff;
-}
-
-.ai-confidence-badge.faible {
-  background: var(--danger);
-  color: #fff;
-}
-
 .ai-empty {
   font-size: 13px;
   color: var(--text-dim);
