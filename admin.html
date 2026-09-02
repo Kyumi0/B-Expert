@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B'Expert SAV — Administration</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header>
+  <h1><span class="icon">🛠️</span> B'Expert <span class="accent-word">SAV</span> — Admin</h1>
+  <a href="index.html" class="back-to-app">← Retour au diagnostic</a>
+</header>
+
+<main class="admin-main">
+
+  <div class="admin-tabs">
+    <div class="admin-tab active" data-tab="familles" onclick="switchTab('familles')">Familles</div>
+    <div class="admin-tab" data-tab="appareils" onclick="switchTab('appareils')">Appareils</div>
+    <div class="admin-tab" data-tab="symptomes" onclick="switchTab('symptomes')">Diagnostics (symptômes)</div>
+    <div class="admin-tab" data-tab="tests" onclick="switchTab('tests')">Points de vérification</div>
+  </div>
+
+  <!-- ONGLET FAMILLES -->
+  <section class="admin-panel active" id="panel-familles">
+    <div class="admin-card">
+      <h2>Ajouter une famille</h2>
+      <form id="formFamille" onsubmit="return ajouterFamille(event)">
+        <div class="form-row">
+          <label>Nom de la famille</label>
+          <input type="text" id="familleNom" placeholder="Ex: Climatisation" required>
+        </div>
+        <div class="form-row">
+          <label>Catégorie</label>
+          <select id="familleCategorie" required>
+            <option value="Electromenager">Électroménager</option>
+            <option value="Multimedia">Multimédia</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Code technique (unique, sans espace)</label>
+          <input type="text" id="familleCode" placeholder="Ex: climatisation" required>
+        </div>
+        <div class="form-row">
+          <label>Ordre d'affichage</label>
+          <input type="number" id="familleOrdre" value="10" min="0">
+        </div>
+        <button type="submit" class="btn btn-primary">+ Ajouter la famille</button>
+      </form>
+    </div>
+    <div class="admin-card">
+      <h2>Familles existantes</h2>
+      <div id="listeFamilles" class="admin-list"></div>
+    </div>
+  </section>
+
+  <!-- ONGLET APPAREILS -->
+  <section class="admin-panel" id="panel-appareils">
+    <div class="admin-card">
+      <h2>Ajouter un appareil à une famille</h2>
+      <form id="formAppareil" onsubmit="return ajouterAppareil(event)">
+        <div class="form-row">
+          <label>Famille</label>
+          <select id="appareilFamilleId" required></select>
+        </div>
+        <div class="form-row">
+          <label>Nom de l'appareil</label>
+          <input type="text" id="appareilNom" placeholder="Ex: Climatiseur mobile" required>
+        </div>
+        <button type="submit" class="btn btn-primary">+ Ajouter l'appareil</button>
+      </form>
+    </div>
+    <div class="admin-card">
+      <h2>Appareils par famille</h2>
+      <div id="listeAppareils" class="admin-list"></div>
+    </div>
+  </section>
+
+  <!-- ONGLET SYMPTOMES / DIAGNOSTICS -->
+  <section class="admin-panel" id="panel-symptomes">
+    <div class="admin-card">
+      <h2>Ajouter un diagnostic (symptôme)</h2>
+      <form id="formSymptome" onsubmit="return ajouterSymptome(event)">
+        <div class="form-row">
+          <label>Famille</label>
+          <select id="symptomeFamilleId" required></select>
+        </div>
+        <div class="form-row">
+          <label>Libellé de la panne</label>
+          <input type="text" id="symptomeLibelle" placeholder="Ex: Ne refroidit plus correctement" required>
+        </div>
+        <div class="form-row">
+          <label>Cause probable si tous les tests échouent</label>
+          <input type="text" id="symptomeCause" placeholder="Ex: Compresseur ou gaz réfrigérant défectueux">
+        </div>
+        <div class="form-row">
+          <label>Orientation si panne confirmée</label>
+          <select id="symptomeOrientation" required>
+            <option value="atelier">Envoi station technique (atelier)</option>
+            <option value="echange">Échange comptoir possible</option>
+            <option value="hors_garantie">Hors garantie probable</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Ordre d'affichage</label>
+          <input type="number" id="symptomeOrdre" value="10" min="0">
+        </div>
+        <button type="submit" class="btn btn-primary">+ Ajouter le diagnostic</button>
+      </form>
+    </div>
+    <div class="admin-card">
+      <h2>Diagnostics existants</h2>
+      <div id="listeSymptomes" class="admin-list"></div>
+    </div>
+  </section>
+
+  <!-- ONGLET TESTS -->
+  <section class="admin-panel" id="panel-tests">
+    <div class="admin-card">
+      <h2>Ajouter un point de vérification</h2>
+      <form id="formTest" onsubmit="return ajouterTest(event)">
+        <div class="form-row">
+          <label>Famille</label>
+          <select id="testFamilleId" onchange="remplirSymptomesPourTest()" required></select>
+        </div>
+        <div class="form-row">
+          <label>Diagnostic (symptôme) concerné</label>
+          <select id="testSymptomeId" required></select>
+        </div>
+        <div class="form-row">
+          <label>Libellé du test à réaliser</label>
+          <input type="text" id="testLibelle" placeholder="Ex: Vérifier le filtre à air n'est pas obstrué" required>
+        </div>
+        <div class="form-row">
+          <label>Ordre d'affichage</label>
+          <input type="number" id="testOrdre" value="10" min="0">
+        </div>
+        <button type="submit" class="btn btn-primary">+ Ajouter le point de vérification</button>
+      </form>
+    </div>
+    <div class="admin-card">
+      <h2>Points de vérification existants</h2>
+      <div class="form-row">
+        <label>Filtrer par famille</label>
+        <select id="filtreTestsFamilleId" onchange="afficherTestsExistants()"></select>
+      </div>
+      <div id="listeTests" class="admin-list"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
