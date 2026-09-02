@@ -269,7 +269,7 @@ function buildDiagnosticTexteResolu(famille, appareil, symptome, commentaire) {
     texte += `  ${i + 1}. ${t}\n`;
   });
   texte += `\nPanne constatée : NON — résolue lors du pré-diagnostic en magasin\n`;
-  texte += `Conclusion : aucune panne avérée, dossier à classer en résolu / NFF (non facturation forfaitaire)\n`;
+  texte += `Conclusion : aucune panne avérée, dossier à classer en résolu \n`;
   if (commentaire && commentaire.trim()) {
     texte += `\nCommentaire : ${commentaire.trim()}\n`;
   }
