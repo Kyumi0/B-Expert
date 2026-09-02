@@ -99,8 +99,10 @@ function afficherFamilles() {
     }
     return `
       <div class="admin-item">
-        <div class="item-title">${f.nom} <span class="item-badge">${f.categorie === 'Electromenager' ? 'Électroménager' : 'Multimédia'}</span></div>
-        <div class="item-meta">Code : ${f.code} · ${(f.produits || []).length} appareil(s) · ordre ${f.ordre}</div>
+        <div class="admin-item-main">
+          <div class="item-title">${f.nom} <span class="item-badge">${f.categorie === 'Electromenager' ? 'Électroménager' : 'Multimédia'}</span></div>
+          <div class="item-meta">Code : ${f.code} · ${(f.produits || []).length} appareil(s) · ordre ${f.ordre}</div>
+        </div>
         <div class="item-actions">
           <button class="btn-icon" title="Modifier" onclick="editerFamille('${f.id}')">✏️</button>
           <button class="btn-icon btn-icon-danger" title="Supprimer" onclick="supprimerFamille('${f.id}', '${f.nom.replace(/'/g, "\\'")}')">🗑️</button>
@@ -173,7 +175,7 @@ function afficherAppareils() {
               </div>`;
           }
           return `
-            <div class="admin-item">
+            <div class="admin-item admin-item-simple">
               <span>${p}</span>
               <div class="item-actions">
                 <button class="btn-icon" title="Modifier" onclick="editerAppareil('${f.id}', ${idx})">✏️</button>
@@ -252,8 +254,10 @@ function afficherSymptomes() {
       }
       return `
         <div class="admin-item">
-          <div class="item-title">${s.libelle} <span class="item-badge">${s.orientation}</span></div>
-          <div class="item-meta">${s.cause_probable || 'Pas de cause renseignée'}</div>
+          <div class="admin-item-main">
+            <div class="item-title">${s.libelle} <span class="item-badge">${s.orientation}</span></div>
+            <div class="item-meta">${s.cause_probable || 'Pas de cause renseignée'}</div>
+          </div>
           <div class="item-actions">
             <button class="btn-icon" title="Modifier" onclick="editerSymptome('${s.id}')">✏️</button>
             <button class="btn-icon btn-icon-danger" title="Supprimer" onclick="supprimerSymptome('${s.id}', '${s.libelle.replace(/'/g, "\\'")}')">🗑️</button>
@@ -339,7 +343,7 @@ function afficherTestsExistants() {
                 </div>`;
             }
             return `
-              <div class="admin-item">
+              <div class="admin-item admin-item-simple">
                 <span>${t.libelle}</span>
                 <div class="item-actions">
                   <button class="btn-icon" title="Modifier" onclick="editerTest('${t.id}')">✏️</button>
