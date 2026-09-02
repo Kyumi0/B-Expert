@@ -38,8 +38,12 @@ Description du client : "${description.trim()}"
 Liste des symptômes disponibles pour cet appareil :
 ${listeSymptomes}
 
+Règles :
+- Si un symptôme de la liste correspond clairement ou raisonnablement à la description, renvoie son index et laisse "piste" à null.
+- Si AUCUN symptôme de la liste ne correspond (description trop différente, panne non couverte par le référentiel), renvoie "index": -1 et remplis le champ "piste" avec une proposition de diagnostic construite par toi : une cause probable plausible et une liste de 2 à 3 tests concrets et actionnables qu'un vendeur en magasin peut réaliser avec le client, dans le même style que le référentiel (phrases courtes, impératif, orientées action). Précise aussi une "orientation" indicative ("atelier" ou "echange") si tu peux raisonnablement l'estimer, sinon "indetermine".
+
 Réponds UNIQUEMENT avec un objet JSON strictement de cette forme, sans texte autour :
-{"index": <numéro du symptôme le plus proche, ou -1 si aucun ne correspond>, "confiance": <"haute"|"moyenne"|"faible">, "explication": "<une phrase courte expliquant le choix>"}`;
+{"index": <numéro du symptôme le plus proche, ou -1>, "confiance": <"haute"|"moyenne"|"faible">, "explication": "<une phrase courte expliquant le choix>", "piste": null OU {"cause_probable": "<texte>", "tests": ["<test 1>", "<test 2>", "<test 3 optionnel>"], "orientation": "<atelier|echange|indetermine>"}}`;
 
   try {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -51,8 +55,8 @@ Réponds UNIQUEMENT avec un objet JSON strictement de cette forme, sans texte au
       body: JSON.stringify({
         model: 'openai/gpt-oss-120b',
         messages: [{ role: 'user', content: prompt }],
-        temperature: 0.2,
-        max_tokens: 300,
+        temperature: 0.3,
+        max_tokens: 500,
         response_format: { type: 'json_object' }
       })
     });
@@ -60,6 +64,12 @@ Réponds UNIQUEMENT avec un objet JSON strictement de cette forme, sans texte au
     if (!response.ok) {
       const errText = await response.text();
       console.error('Erreur API Groq:', response.status, errText);
+      if (response.status === 429) {
+        return res.status(429).json({ ok: false, error: 'Service IA temporairement saturé, réessayez dans une minute' });
+      }
+      if (response.status === 401) {
+        return res.status(502).json({ ok: false, error: 'Clé API Groq invalide ou expirée' });
+      }
       return res.status(502).json({ ok: false, error: 'Erreur du service IA' });
     }
 
