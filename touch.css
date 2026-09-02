@@ -21,9 +21,9 @@ input, textarea {
 
 /* Cibles de clic renforcees */
 .btn,
-#resetBtn,
-.admin-link,
-.back-to-app,
+.sidebar-link,
+.sidebar-action-btn,
+.mobile-menu-toggle,
 .cat-tab,
 .back-link,
 .btn-icon,
@@ -79,8 +79,8 @@ input, textarea {
   gap: 12px;
 }
 
-.header-actions {
-  gap: 12px;
+.sidebar-nav {
+  gap: 8px;
 }
 
 /* Feedback visuel au tap plutot qu'au survol souris */
@@ -90,13 +90,11 @@ input, textarea {
 .btn:active,
 .btn-icon:active,
 .cat-tab:active,
-.admin-tab:active {
+.admin-tab:active,
+.sidebar-link:active,
+.sidebar-action-btn:active {
   transform: scale(0.97);
   opacity: 0.9;
-}
-
-.btn:active {
-  transform: scale(0.97);
 }
 
 /* Suppression des transitions de survol souris inutiles au tactile,

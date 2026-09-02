@@ -6,17 +6,29 @@
 <title>B'Expert SAV</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="touch.css">
+<link rel="stylesheet" href="sidebar.css">
 </head>
 <body>
 
-<header>
-  <h1><span class="icon">🛠️</span> B'Expert <span class="accent-word">SAV</span></h1>
-  <div class="header-actions">
-    <a href="index.html" class="admin-link">🏠 Accueil</a>
-    <a href="admin.html" class="admin-link">⚙ Administration</a>
-    <button id="resetBtn" onclick="resetAll()">↺ Nouveau diagnostic</button>
+<button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="icon">🛠️</span>
+    <h1>B'Expert <span class="accent-word">SAV</span></h1>
   </div>
-</header>
+  <div class="sidebar-nav">
+    <a href="index.html" class="sidebar-link"><span class="link-icon">🏠</span> Accueil</a>
+    <a href="diagnostic.html" class="sidebar-link active"><span class="link-icon">🛠️</span> Diagnostic</a>
+    <a href="admin.html" class="sidebar-link"><span class="link-icon">⚙️</span> Administration</a>
+  </div>
+  <div class="sidebar-footer">
+    <button class="sidebar-action-btn" onclick="resetAll()">↺ Nouveau diagnostic</button>
+  </div>
+</nav>
+
+<div class="page-content">
 
 <div class="breadcrumb" id="breadcrumb"></div>
 
@@ -64,9 +76,11 @@
   </section>
 
 </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="script.js"></script>
+<script src="sidebar.js"></script>
 </body>
 </html>

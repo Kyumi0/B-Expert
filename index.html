@@ -7,17 +7,26 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="accueil.css">
 <link rel="stylesheet" href="touch.css">
+<link rel="stylesheet" href="sidebar.css">
 </head>
 <body>
 
-<header>
-  <h1><span class="icon">🛠️</span> B'Expert <span class="accent-word">SAV</span></h1>
-  <div class="header-actions">
-    <a href="index.html" class="admin-link admin-link-current">🏠 Accueil</a>
-    <a href="admin.html" class="admin-link">⚙ Administration</a>
-  </div>
-</header>
+<button class="mobile-menu-toggle" onclick="toggleSidebar()">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <span class="icon">🛠️</span>
+    <h1>B'Expert <span class="accent-word">SAV</span></h1>
+  </div>
+  <div class="sidebar-nav">
+    <a href="index.html" class="sidebar-link active"><span class="link-icon">🏠</span> Accueil</a>
+    <a href="diagnostic.html" class="sidebar-link"><span class="link-icon">🛠️</span> Diagnostic</a>
+    <a href="admin.html" class="sidebar-link"><span class="link-icon">⚙️</span> Administration</a>
+  </div>
+</nav>
+
+<div class="page-content">
 <main class="hero-main">
 
   <section class="hero">
@@ -112,6 +121,8 @@
   </section>
 
 </main>
+</div>
 
+<script src="sidebar.js"></script>
 </body>
 </html>

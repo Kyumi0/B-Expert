@@ -2,6 +2,7 @@
   max-width: 1000px;
   margin: 0 auto;
   padding: 0 16px 60px;
+  width: 100%;
 }
 
 .hero {
@@ -191,12 +192,6 @@
 .cta-final {
   text-align: center;
   padding: 20px 0 40px;
-}
-
-.admin-link-current {
-  background: var(--boulanger-orange);
-  color: #fff;
-  border-color: var(--boulanger-orange);
 }
 
 @media (max-width: 600px) {
