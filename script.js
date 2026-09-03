@@ -4,26 +4,29 @@
    depuis Supabase (projet SAV-Diagnostic) au demarrage.
    ========================================================= */
 
+
 let REFERENTIEL = { familles: [] };
 let state = { categorie: "Tous", familleId: null, appareil: null, symptomeIndex: null, checked: {} };
 
+
 const ORIENTATIONS_INFO = {
   atelier: {
-    label: "Envoi station technique",
-    desc: "Un ou plusieurs tests de pré-diagnostic n'ont pas résolu le problème. La panne est confirmée : créez le dossier SAV et orientez le produit vers l'atelier technique.",
+    label: "Panne confirmée",
+    desc: "",
     cls: "atelier"
   },
   echange: {
-    label: "Échange comptoir possible",
-    desc: "Panne confirmée sur un produit à faible valeur. Selon la politique magasin, un échange direct en caisse peut être proposé plutôt qu'un envoi atelier.",
+    label: "Panne confirmée",
+    desc: "",
     cls: "atelier"
   },
   hors_garantie: {
-    label: "Hors garantie probable",
-    desc: "Le symptôme correspond à une usure normale, une casse accidentelle ou un défaut non couvert par la garantie légale. Proposez un devis payant ou vérifiez une éventuelle extension de garantie/assurance.",
+    label: "Panne confirmée",
+    desc: "",
     cls: "hors_garantie"
   }
 };
+
 
 /* =========================================================
    Correspondance icônes par mots-clés (familles et appareils)
@@ -55,8 +58,10 @@ const ICONES_MOTSCLES = [
   { mots: ['domotique', 'connecté', 'connecte'], icone: '🏠' }
 ];
 
+
 const ICONE_DEFAUT_FAMILLE = '🔧';
 const ICONE_DEFAUT_APPAREIL = '📦';
+
 
 function trouverIcone(libelle, defaut) {
   const l = libelle.toLowerCase();
@@ -66,22 +71,27 @@ function trouverIcone(libelle, defaut) {
   return defaut;
 }
 
+
 function iconeFamille(nom) {
   return trouverIcone(nom, ICONE_DEFAUT_FAMILLE);
 }
+
 
 function iconeAppareil(nom) {
   return trouverIcone(nom, ICONE_DEFAUT_APPAREIL);
 }
 
+
 async function chargerReferentiel() {
   const grid = document.getElementById('familyGrid');
   grid.innerHTML = '<div class="loading-state">Chargement du référentiel de diagnostic...</div>';
+
 
   const { data: familles, error: errFamilles } = await supabaseClient
     .from('diag_familles')
     .select('id, code, nom, categorie, produits, ordre')
     .order('ordre', { ascending: true });
+
 
   if (errFamilles) {
     grid.innerHTML = '<div class="empty-state">Erreur de chargement du référentiel. Vérifiez la connexion Supabase.</div>';
@@ -89,21 +99,25 @@ async function chargerReferentiel() {
     return;
   }
 
+
   const { data: symptomes, error: errSymptomes } = await supabaseClient
     .from('diag_symptomes')
     .select('id, famille_id, libelle, cause_probable, orientation, ordre')
     .order('ordre', { ascending: true });
+
 
   const { data: tests, error: errTests } = await supabaseClient
     .from('diag_tests')
     .select('id, symptome_id, libelle, ordre')
     .order('ordre', { ascending: true });
 
+
   if (errSymptomes || errTests) {
     grid.innerHTML = '<div class="empty-state">Erreur de chargement des symptômes/tests.</div>';
     console.error(errSymptomes, errTests);
     return;
   }
+
 
   REFERENTIEL.familles = familles.map(fam => ({
     id: fam.id,
@@ -124,9 +138,11 @@ async function chargerReferentiel() {
       }))
   }));
 
+
   renderCatTabs();
   renderFamilyGrid();
 }
+
 
 function goToStep(step) {
   document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
@@ -134,6 +150,7 @@ function goToStep(step) {
   updateBreadcrumb(step);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 
 function updateBreadcrumb(step) {
   const bc = document.getElementById('breadcrumb');
@@ -146,6 +163,7 @@ function updateBreadcrumb(step) {
   bc.innerHTML = parts.map(p => `<span class="${p.key === step ? 'active' : ''}">${p.label}</span>`).join('');
 }
 
+
 function renderCatTabs() {
   const cats = ["Tous", "Électroménager", "Multimédia"];
   document.getElementById('catTabs').innerHTML = cats.map(c =>
@@ -153,11 +171,13 @@ function renderCatTabs() {
   ).join('');
 }
 
+
 function setCategorie(c) {
   state.categorie = c;
   renderCatTabs();
   renderFamilyGrid();
 }
+
 
 function renderFamilyGrid(filter = "") {
   const grid = document.getElementById('familyGrid');
@@ -181,16 +201,19 @@ function renderFamilyGrid(filter = "") {
   `).join('');
 }
 
+
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('familySearch').addEventListener('input', e => renderFamilyGrid(e.target.value));
   chargerReferentiel();
 });
+
 
 function selectFamille(id) {
   state.familleId = id;
   state.appareil = null;
   state.symptomeIndex = null;
   const famille = REFERENTIEL.familles.find(f => f.id === id);
+
 
   document.getElementById('appareilTitle').textContent = famille.nom;
   document.getElementById('appareilGrid').innerHTML = famille.produits.map(p => `
@@ -200,8 +223,10 @@ function selectFamille(id) {
     </div>
   `).join('');
 
+
   goToStep('appareil');
 }
+
 
 function selectAppareil(nom) {
   state.appareil = nom;
@@ -216,6 +241,7 @@ function selectAppareil(nom) {
   `).join('');
   goToStep('symptome');
 }
+
 
 function selectSymptome(index) {
   state.symptomeIndex = index;
@@ -233,6 +259,7 @@ function selectSymptome(index) {
   goToStep('checklist');
 }
 
+
 function toggleCheck(i) {
   state.checked[i] = !state.checked[i];
   document.getElementById('check-' + i).classList.toggle('checked', state.checked[i]);
@@ -240,24 +267,29 @@ function toggleCheck(i) {
   document.getElementById('confirmBreakdown').disabled = doneCount < 1;
 }
 
+
 function markResolved() {
   renderResult(true);
   goToStep('result');
 }
+
 
 function showResult() {
   renderResult(false);
   goToStep('result');
 }
 
+
 function formatDateFr() {
   const d = new Date();
   return d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 
+
 function getTestsRealises(symptome) {
   return symptome.tests.filter((t, i) => state.checked[i]);
 }
+
 
 function buildDiagnosticTexteResolu(famille, appareil, symptome, commentaire) {
   let texte = `DIAGNOSTIC B'EXPERT SAV — ${formatDateFr()}\n`;
@@ -276,8 +308,8 @@ function buildDiagnosticTexteResolu(famille, appareil, symptome, commentaire) {
   return texte;
 }
 
+
 function buildDiagnosticTextePanne(famille, appareil, symptome, commentaire) {
-  const info = ORIENTATIONS_INFO[symptome.orientation];
   const testsRealises = getTestsRealises(symptome);
   let texte = `DIAGNOSTIC B'EXPERT SAV — ${formatDateFr()}\n`;
   texte += `================================================\n\n`;
@@ -289,18 +321,19 @@ function buildDiagnosticTextePanne(famille, appareil, symptome, commentaire) {
   });
   texte += `\nPanne constatée : OUI — confirmée après réalisation des tests de pré-diagnostic ci-dessus\n`;
   texte += `Cause probable : ${symptome.cause}\n`;
-  texte += `Orientation : ${info.label}\n`;
   if (commentaire && commentaire.trim()) {
     texte += `\nCommentaire : ${commentaire.trim()}\n`;
   }
   return texte;
 }
 
+
 function renderResult(resolved) {
   const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
   const symptome = famille.symptomes[state.symptomeIndex];
   const appareil = state.appareil;
   const container = document.getElementById('resultContent');
+
 
   if (resolved) {
     const texteInitial = buildDiagnosticTexteResolu(famille, appareil, symptome, '');
@@ -324,16 +357,17 @@ function renderResult(resolved) {
     return;
   }
 
+
   const info = ORIENTATIONS_INFO[symptome.orientation];
   const testsRealises = getTestsRealises(symptome);
   const testsFaits = testsRealises.map(t => `<li>${t}</li>`).join('');
   const texteInitial = buildDiagnosticTextePanne(famille, appareil, symptome, '');
 
+
   container.innerHTML = `
     <div class="result-box ${info.cls}">
       <span class="result-badge ${info.cls}">⚠ Panne confirmée</span>
       <h2>${info.label}</h2>
-      <p>${info.desc}</p>
       <p class="cause">Diagnostic probable : ${symptome.cause}</p>
     </div>
     <div class="summary-box">
@@ -356,6 +390,7 @@ function renderResult(resolved) {
   `;
 }
 
+
 function rafraichirApercu(panneConstatee) {
   const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
   const symptome = famille.symptomes[state.symptomeIndex];
@@ -366,6 +401,7 @@ function rafraichirApercu(panneConstatee) {
   document.getElementById('copyPreview').textContent = texte;
 }
 
+
 function copierDiagnostic(panneConstatee) {
   const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
   const symptome = famille.symptomes[state.symptomeIndex];
@@ -373,6 +409,7 @@ function copierDiagnostic(panneConstatee) {
   const texte = panneConstatee
     ? buildDiagnosticTextePanne(famille, state.appareil, symptome, commentaire)
     : buildDiagnosticTexteResolu(famille, state.appareil, symptome, commentaire);
+
 
   navigator.clipboard.writeText(texte).then(() => {
     const btn = document.getElementById('copyBtn');
@@ -388,13 +425,16 @@ function copierDiagnostic(panneConstatee) {
     alert("Impossible de copier automatiquement. Sélectionnez le texte manuellement.");
   });
 
+
   enregistrerHistorique(!panneConstatee, commentaire);
 }
+
 
 async function enregistrerHistorique(resolu, commentaire) {
   const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
   const symptome = famille.symptomes[state.symptomeIndex];
   const testsRealises = resolu ? symptome.tests : getTestsRealises(symptome);
+
 
   const payload = {
     famille_id: famille.id,
@@ -408,15 +448,18 @@ async function enregistrerHistorique(resolu, commentaire) {
     notes: commentaire || ''
   };
 
+
   const { error } = await supabaseClient.from('diag_historique').insert([payload]);
   if (error) console.error("Erreur enregistrement historique:", error);
 }
+
 
 function createSavDossier() {
   const commentaire = document.getElementById('notes') ? document.getElementById('notes').value : '';
   enregistrerHistorique(false, commentaire);
   alert("Diagnostic enregistré dans l'historique B'Expert SAV. Utilisez le bouton « Copier le diagnostic » pour le coller dans votre outil interne de gestion SAV.");
 }
+
 
 function resetAll() {
   state = { categorie: "Tous", familleId: null, appareil: null, symptomeIndex: null, checked: {} };
