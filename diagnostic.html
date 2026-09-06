@@ -59,7 +59,7 @@
   <section class="step" id="step-appareil">
     <div class="back-link" onclick="goToStep('famille')">← Retour aux familles</div>
     <div class="panel-title" id="appareilTitle"></div>
-    <div class="panel-sub">Sélectionnez l'appareil précis dont vous vous occupez.</div>
+    <div class="panel-sub">Sélectionne l'appareil dont tu t'occupes.</div>
     <div class="grid" id="appareilGrid"></div>
   </section>
 
@@ -68,10 +68,12 @@
     <div class="back-link" onclick="goToStep('appareil')">← Retour aux appareils</div>
     <div class="panel-title" id="symptomTitle"></div>
     <div class="panel-sub" id="symptomSub"></div>
+    <div class="panel-sub">Sélectionne le symptôme correspondant à la panne. Les symptômes ci dessous concernent la famille séléctionnée. Il se peut que certains symptômes ne soient pas applicables à ton appareil. Si le symptôme n'est pas dans la liste, tu peux faire une recherche avancée IA juste en dessous.</div>
+
 
     <div class="ai-box">
       <div class="ai-box-header">Recherche rapide IA</div>
-      <p class="ai-box-desc">Décrivez la panne avec les mots du client pour trouver directement le symptôme correspondant.</p>
+      <p class="ai-box-desc">Décris la panne avec les mots du client pour trouver directement le symptôme correspondant.</p>
       <div class="ai-input-row">
         <input type="text" id="aiDescription" placeholder="Ex: Le tactile ne mon téléphone ne fonctionne plus...">
         <button class="btn btn-primary" id="aiSuggestBtn" onclick="suggererSymptomeIA()">Suggérer</button>
@@ -86,7 +88,7 @@
   <section class="step" id="step-checklist">
     <div class="back-link" onclick="goToStep('symptome')">← Retour aux symptômes</div>
     <div class="panel-title" id="checklistTitle"></div>
-    <div class="panel-sub">Effectuez les tests avec le client. Cochez uniquement ceux réalisés qui n'ont <strong>pas résolu</strong> le problème — un seul test coché suffit pour confirmer la panne.</div>
+    <div class="panel-sub">Effectue les tests avec le client. Coche uniquement ceux réalisés qui n'ont <strong>pas résolu</strong> le problème — un seul test coché suffit pour confirmer la panne.</div>
     <ul class="checklist" id="checklistItems"></ul>
     <div class="action-row">
       <button class="btn btn-secondary" onclick="markResolved()">✓ Problème résolu par un test</button>
