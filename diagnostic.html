@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>B'Expert SAV</title>
+<title>B'Expert SAV — Diagnostic</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="touch.css">
 <link rel="stylesheet" href="sidebar.css">
 <link rel="stylesheet" href="ai.css">
+<link rel="stylesheet" href="diagnostic.css">
 <style>
 .sidebar-logo {
   width: 34px !important;
@@ -48,34 +49,48 @@
 
 <main>
 
+  <ol class="dg-stepper" id="stepper">
+    <li data-step="famille"><span class="dg-step-dot">1</span><span class="dg-step-label">Famille produit</span></li>
+    <li data-step="appareil"><span class="dg-step-dot">2</span><span class="dg-step-label">Appareil</span></li>
+    <li data-step="symptome"><span class="dg-step-dot">3</span><span class="dg-step-label">Symptôme</span></li>
+    <li data-step="checklist"><span class="dg-step-dot">4</span><span class="dg-step-label">Vérifications</span></li>
+    <li data-step="result"><span class="dg-step-dot">5</span><span class="dg-step-label">Résultat</span></li>
+  </ol>
+
   <!-- ETAPE 1 : FAMILLE -->
   <section class="step active" id="step-famille">
+    <div class="dg-eyebrow">Étape 1 sur 5</div>
+    <h2 class="dg-title">Quel type de produit ?</h2>
+    <p class="dg-sub">Choisis la famille concernée, ou recherche directement un appareil.</p>
     <div class="cat-tabs" id="catTabs"></div>
-    <input type="text" class="search-box" id="familySearch" placeholder="Rechercher un produit (ex: lave-linge, TV, four...)">
+    <div class="dg-search-wrap">
+      <input type="text" class="search-box" id="familySearch" placeholder="Rechercher un produit (ex : lave-linge, TV, four…)">
+    </div>
     <div class="grid" id="familyGrid"></div>
   </section>
 
   <!-- ETAPE 2 : APPAREIL -->
   <section class="step" id="step-appareil">
-    <div class="back-link" onclick="goToStep('famille')">← Retour aux familles</div>
+    <div class="back-link" onclick="goToStep('famille')">← Familles</div>
+    <div class="dg-eyebrow">Étape 2 sur 5</div>
     <div class="panel-title" id="appareilTitle"></div>
-    <div class="panel-sub">Sélectionne l'appareil dont tu t'occupes.</div>
+    <p class="dg-sub">Sélectionne l'appareil dont tu t'occupes.</p>
     <div class="grid" id="appareilGrid"></div>
   </section>
 
   <!-- ETAPE 3 : SYMPTOME -->
   <section class="step" id="step-symptome">
-    <div class="back-link" onclick="goToStep('appareil')">← Retour aux appareils</div>
+    <div class="back-link" onclick="goToStep('appareil')">← Appareils</div>
+    <div class="dg-eyebrow">Étape 3 sur 5</div>
     <div class="panel-title" id="symptomTitle"></div>
-    <div class="panel-sub" id="symptomSub"></div>
-    <div class="panel-sub">Sélectionne le symptôme correspondant à la panne. Les symptômes ci dessous concernent la famille séléctionnée. Il se peut que certains symptômes ne soient pas applicables à ton appareil. Si le symptôme n'est pas dans la liste, tu peux faire une recherche avancée IA juste en dessous.</div>
-
+    <p class="dg-sub" id="symptomSub"></p>
+    <p class="dg-sub">Sélectionne le symptôme décrit. Si la panne n'est pas dans la liste, décris-la ci-dessous : l'IA trouvera le symptôme le plus proche ou construira une piste.</p>
 
     <div class="ai-box">
       <div class="ai-box-header">Recherche rapide IA</div>
       <p class="ai-box-desc">Décris la panne avec les mots du client pour trouver directement le symptôme correspondant.</p>
       <div class="ai-input-row">
-        <input type="text" id="aiDescription" placeholder="Ex: Le tactile ne mon téléphone ne fonctionne plus...">
+        <input type="text" id="aiDescription" placeholder="Ex : le tactile de mon téléphone ne fonctionne plus…">
         <button class="btn btn-primary" id="aiSuggestBtn" onclick="suggererSymptomeIA()">Suggérer</button>
       </div>
       <div id="aiResult"></div>
@@ -86,19 +101,27 @@
 
   <!-- ETAPE 4 : CHECKLIST -->
   <section class="step" id="step-checklist">
-    <div class="back-link" onclick="goToStep('symptome')">← Retour aux symptômes</div>
+    <div class="back-link" onclick="goToStep('symptome')">← Symptômes</div>
+    <div class="dg-eyebrow">Étape 4 sur 5</div>
     <div class="panel-title" id="checklistTitle"></div>
-    <div class="panel-sub">Effectue les tests avec le client. Coche uniquement ceux réalisés qui n'ont <strong>pas résolu</strong> le problème — un seul test coché suffit pour confirmer la panne.</div>
+    <p class="dg-sub">Effectue les tests avec le client. Coche uniquement ceux réalisés qui n'ont <strong>pas résolu</strong> le problème — un seul test coché suffit pour confirmer la panne.</p>
+    <div class="dg-progress">
+      <div class="dg-progress-track"><div class="dg-progress-fill" id="checkProgressFill"></div></div>
+      <div class="dg-progress-label" id="checkProgressLabel">0 test réalisé</div>
+    </div>
     <ul class="checklist" id="checklistItems"></ul>
-    <div class="action-row">
-      <button class="btn btn-secondary" onclick="markResolved()">✓ Problème résolu par un test</button>
-      <button class="btn btn-primary" id="confirmBreakdown" onclick="showResult()" disabled>Confirmer la panne →</button>
+    <div class="dg-sticky-bar">
+      <div class="action-row">
+        <button class="btn btn-secondary" onclick="markResolved()">✓ Problème résolu par un test</button>
+        <button class="btn btn-primary" id="confirmBreakdown" onclick="showResult()" disabled>Confirmer la panne →</button>
+      </div>
     </div>
   </section>
 
   <!-- ETAPE 5 : RESULTAT -->
   <section class="step" id="step-result">
-    <div class="back-link" onclick="goToStep('checklist')">← Revenir à la checklist</div>
+    <div class="back-link" onclick="goToStep('checklist')">← Checklist</div>
+    <div class="dg-eyebrow">Étape 5 sur 5</div>
     <div id="resultContent"></div>
   </section>
 

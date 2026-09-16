@@ -38,6 +38,7 @@ async function suggererSymptomeIA() {
   const symptomesLibelles = famille.symptomes.map(s => s.symptome);
 
   btn.disabled = true;
+  btn.classList.add('is-loading');
   btn.textContent = 'Recherche...';
   resultEl.innerHTML = '<p class="ai-loading">Recherche du symptôme correspondant...</p>';
 
@@ -92,6 +93,7 @@ async function suggererSymptomeIA() {
     resultEl.innerHTML = '<p class="ai-error">Erreur de connexion. Réessayez ou parcourez la liste manuellement.</p>';
   } finally {
     btn.disabled = false;
+    btn.classList.remove('is-loading');
     btn.textContent = 'Suggérer';
   }
 }

@@ -84,7 +84,10 @@ function iconeAppareil(nom) {
 
 async function chargerReferentiel() {
   const grid = document.getElementById('familyGrid');
-  grid.innerHTML = '<div class="loading-state">Chargement du référentiel de diagnostic...</div>';
+  grid.innerHTML = Array.from({ length: 8 }, () => `
+    <div class="dg-skel"><i class="sk-icon"></i>
+      <div class="sk-lines"><i class="sk-l1"></i><i class="sk-l2"></i></div>
+    </div>`).join('');
 
 
   const { data: familles, error: errFamilles } = await supabaseClient
@@ -148,7 +151,24 @@ function goToStep(step) {
   document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
   document.getElementById('step-' + step).classList.add('active');
   updateBreadcrumb(step);
+  renderStepper(step);
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+const DG_STEPS = ['famille', 'appareil', 'symptome', 'checklist', 'result'];
+
+function renderStepper(step) {
+  const stepper = document.getElementById('stepper');
+  if (!stepper) return;
+  const currentIdx = DG_STEPS.indexOf(step);
+  stepper.querySelectorAll('li').forEach(li => {
+    const liIdx = DG_STEPS.indexOf(li.dataset.step);
+    li.classList.toggle('is-current', li.dataset.step === step);
+    li.classList.toggle('is-done', liIdx !== -1 && liIdx < currentIdx);
+    const dot = li.querySelector('.dg-step-dot');
+    if (dot) dot.textContent = (liIdx !== -1 && liIdx < currentIdx) ? '✓' : (liIdx + 1);
+  });
 }
 
 
@@ -193,17 +213,25 @@ function renderFamilyGrid(filter = "") {
     grid.innerHTML = `<div class="empty-state">Aucune famille ne correspond à votre recherche.</div>`;
     return;
   }
-  grid.innerHTML = familles.map(fam => `
+  grid.innerHTML = familles.map(fam => {
+    const nbAppareils = (fam.produits || []).length;
+    const nbSymptomes = (fam.symptomes || []).length;
+    return `
     <div class="card" onclick="selectFamille('${fam.id}')">
       <div class="card-icon">${iconeFamille(fam.nom)}</div>
-      <h3>${fam.nom}</h3>
+      <div class="dg-card-body">
+        <h3>${fam.nom}</h3>
+        <p class="dg-card-meta">${nbAppareils} appareil${nbAppareils > 1 ? 's' : ''} · ${nbSymptomes} symptôme${nbSymptomes > 1 ? 's' : ''}</p>
+      </div>
+      <span class="dg-card-chevron">→</span>
     </div>
-  `).join('');
+  `;}).join('');
 }
 
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('familySearch').addEventListener('input', e => renderFamilyGrid(e.target.value));
+  renderStepper('famille');
   chargerReferentiel();
 });
 
@@ -219,7 +247,11 @@ function selectFamille(id) {
   document.getElementById('appareilGrid').innerHTML = famille.produits.map(p => `
     <div class="card" onclick="selectAppareil('${p.replace(/'/g, "\\'")}')">
       <div class="card-icon">${iconeAppareil(p)}</div>
-      <h3>${p}</h3>
+      <div class="dg-card-body">
+        <h3>${p}</h3>
+        <p class="dg-card-meta">${famille.symptomes.length} symptôme${famille.symptomes.length > 1 ? 's' : ''} au référentiel</p>
+      </div>
+      <span class="dg-card-chevron">→</span>
     </div>
   `).join('');
 
@@ -235,6 +267,7 @@ function selectAppareil(nom) {
   document.getElementById('symptomSub').textContent = "Appareil sélectionné : " + nom;
   document.getElementById('symptomList').innerHTML = famille.symptomes.map((s, i) => `
     <div class="symptom-item" onclick="selectSymptome(${i})">
+      <span class="dg-sym-num">${i + 1}</span>
       <span>${s.symptome}</span>
       <span class="arrow">→</span>
     </div>
@@ -256,7 +289,24 @@ function selectSymptome(index) {
     </li>
   `).join('');
   document.getElementById('confirmBreakdown').disabled = true;
+  updateCheckProgress();
   goToStep('checklist');
+}
+
+
+function updateCheckProgress() {
+  const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
+  const total = famille ? famille.symptomes[state.symptomeIndex].tests.length : 0;
+  const done = Object.values(state.checked).filter(Boolean).length;
+  const fill = document.getElementById('checkProgressFill');
+  const label = document.getElementById('checkProgressLabel');
+  if (fill) {
+    fill.style.width = total ? Math.round((done / total) * 100) + '%' : '0';
+    fill.classList.toggle('is-ready', done > 0);
+  }
+  if (label) label.textContent = done === 0
+    ? 'Aucun test coché'
+    : done + ' test' + (done > 1 ? 's' : '') + ' réalisé' + (done > 1 ? 's' : '') + ' sur ' + total;
 }
 
 
@@ -265,6 +315,7 @@ function toggleCheck(i) {
   document.getElementById('check-' + i).classList.toggle('checked', state.checked[i]);
   const doneCount = Object.values(state.checked).filter(Boolean).length;
   document.getElementById('confirmBreakdown').disabled = doneCount < 1;
+  updateCheckProgress();
 }
 
 

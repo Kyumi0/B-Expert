@@ -1,0 +1,35 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": ["node_modules", ".git", "*.log"]
+    }
+  ],
+  "hosting": {
+    "public": ".",
+    "site": "b-expert-b9d13",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "api/**",
+      "functions/**",
+      ".git/**",
+      "**/.git/**",
+      ".firebase/**"
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "rewrites": [
+      {
+        "source": "/api/verify-password",
+        "function": "verifyPassword"
+      },
+      {
+        "source": "/api/suggest-symptom",
+        "function": "suggestSymptom"
+      }
+    ]
+  }
+}
