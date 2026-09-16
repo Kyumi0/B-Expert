@@ -145,7 +145,11 @@
       <form id="formSymptome" onsubmit="return ajouterSymptome(event)">
         <div class="form-row">
           <label>Famille</label>
-          <select id="symptomeFamilleId" required></select>
+          <select id="symptomeFamilleId" onchange="remplirAppareilsPourSymptome()" required></select>
+        </div>
+        <div class="form-row">
+          <label>Appareils concernés (aucune case = tous les appareils)</label>
+          <div class="check-grid" id="symptomeAppareils"></div>
         </div>
         <div class="form-row">
           <label>Libellé de la panne</label>

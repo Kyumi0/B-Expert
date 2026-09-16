@@ -66,6 +66,7 @@ async function chargerTout() {
     CACHE.suggestions = suggestions;
 
     remplirSelectsFamilles();
+    remplirAppareilsPourSymptome();
     afficherFamilles();
     afficherAppareils();
     afficherSymptomes();
@@ -95,6 +96,40 @@ function remplirSelectsFamilles() {
     el.innerHTML = options || '<option value="">Aucune famille</option>';
     if (currentVal) el.value = currentVal;
   });
+}
+
+/* ============ APPAREILS CONCERNÉS (diagnostics) ============ */
+
+function appareilsDe(familleId) {
+  const f = CACHE.familles.find(x => x.id === familleId);
+  return (f && Array.isArray(f.produits)) ? f.produits : [];
+}
+
+function innerCasesAppareils(familleId, selection) {
+  const appareils = appareilsDe(familleId);
+  if (appareils.length === 0) return '<p class="item-meta">Aucun appareil dans cette famille.</p>';
+  const sel = (Array.isArray(selection) && selection.length > 0) ? selection : appareils;
+  return appareils.map(a => {
+    const safe = a.replace(/"/g, '&quot;');
+    return `<label class="check-opt"><input type="checkbox" value="${safe}"${sel.includes(a) ? ' checked' : ''}> ${a}</label>`;
+  }).join('');
+}
+
+function lireAppareilsCoches(containerId, familleId) {
+  const el = document.getElementById(containerId);
+  if (!el) return [];
+  const coches = [...el.querySelectorAll('input[type="checkbox"]:checked')].map(c => c.value);
+  const tous = appareilsDe(familleId);
+  // Aucune case ou toutes les cases = tous les appareils.
+  if (coches.length === 0 || (tous.length > 0 && coches.length >= tous.length)) return [];
+  return coches;
+}
+
+function remplirAppareilsPourSymptome() {
+  const sel = document.getElementById('symptomeFamilleId');
+  const el = document.getElementById('symptomeAppareils');
+  if (!sel || !el) return;
+  el.innerHTML = innerCasesAppareils(sel.value, null);
 }
 
 /* ============ FAMILLES ============ */
@@ -265,6 +300,7 @@ function afficherSymptomes() {
         return `
           <div class="admin-item admin-item-edit">
             <div class="form-row"><label>Libellé</label><input type="text" id="edit_symptome_libelle_${s.id}" value="${s.libelle.replace(/"/g, '&quot;')}"></div>
+            <div class="form-row"><label>Appareils concernés (aucune case = tous)</label><div class="check-grid" id="edit_symptome_appareils_${s.id}">${innerCasesAppareils(s.famille_id, s.appareils)}</div></div>
             <div class="form-row"><label>Cause probable</label><input type="text" id="edit_symptome_cause_${s.id}" value="${(s.cause_probable || '').replace(/"/g, '&quot;')}"></div>
             <div class="form-row"><label>Orientation</label>
               <select id="edit_symptome_orientation_${s.id}">
@@ -284,6 +320,7 @@ function afficherSymptomes() {
           <div class="admin-item-main">
             <div class="item-title">${s.libelle} <span class="item-badge">${s.orientation}</span></div>
             <div class="item-meta">${s.cause_probable || 'Pas de cause renseignée'}</div>
+            <div class="item-meta">Appareils : ${(!Array.isArray(s.appareils) || s.appareils.length === 0) ? 'Tous' : s.appareils.join(', ')}</div>
           </div>
           <div class="item-actions">
             <button class="btn-icon" title="Modifier" onclick="editerSymptome('${s.id}')">✏️</button>
@@ -300,11 +337,13 @@ function editerSymptome(id) {
 }
 
 async function enregistrerSymptome(id) {
+  const s = CACHE.symptomes.find(x => x.id === id);
   const libelle = document.getElementById('edit_symptome_libelle_' + id).value.trim();
   const cause_probable = document.getElementById('edit_symptome_cause_' + id).value.trim();
   const orientation = document.getElementById('edit_symptome_orientation_' + id).value;
+  const appareils = lireAppareilsCoches('edit_symptome_appareils_' + id, s ? s.famille_id : null);
 
-  const result = await apiAdmin('update', 'symptomes', id, { libelle, cause_probable, orientation });
+  const result = await apiAdmin('update', 'symptomes', id, { libelle, cause_probable, orientation, appareils });
   if (!result.ok) {
     showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return;
@@ -469,6 +508,7 @@ async function ajouterSymptome(event) {
   const cause_probable = document.getElementById('symptomeCause').value.trim();
   const orientation = document.getElementById('symptomeOrientation').value;
   const ordre = parseInt(document.getElementById('symptomeOrdre').value, 10) || 0;
+  const appareils = lireAppareilsCoches('symptomeAppareils', famille_id);
 
   if (!famille_id) {
     showToast("Sélectionnez une famille valide.", true);
@@ -476,7 +516,7 @@ async function ajouterSymptome(event) {
   }
 
   const result = await apiAdmin('create', 'symptomes', null, {
-    famille_id, libelle, cause_probable, orientation, ordre
+    famille_id, libelle, cause_probable, orientation, ordre, appareils
   });
 
   if (!result.ok) {
@@ -554,7 +594,8 @@ async function validerSuggestion(id) {
     libelle: s.description || 'Piste IA',
     cause_probable: s.cause_probable || '',
     orientation: ['atelier', 'echange', 'hors_garantie'].includes(s.orientation) ? s.orientation : 'atelier',
-    ordre: 50
+    ordre: 50,
+    appareils: []
   });
   if (!r1.ok) {
     showToast("Erreur : " + (r1.error || "écriture impossible"), true);

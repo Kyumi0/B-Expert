@@ -17,10 +17,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Historique : création publique (page diagnostic), lecture/écriture verrouillées.
+    // Historique : plus utilisé (sauvegarde retirée), tout est verrouillé.
     match /historique/{id} {
-      allow create: if true;
-      allow read, update, delete: if false;
+      allow read, write: if false;
     }
 
     // Suggestions IA : création publique (pistes générées), le reste via admin.

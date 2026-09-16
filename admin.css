@@ -340,3 +340,36 @@
 .toast.error {
   background: var(--danger);
 }
+
+/* Cases à cocher : appareils concernés par un diagnostic */
+.check-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.check-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--panel-light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.check-opt:hover {
+  border-color: var(--boulanger-orange);
+}
+
+.check-opt input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--boulanger-orange);
+  cursor: pointer;
+}

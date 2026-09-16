@@ -116,6 +116,12 @@
       <div class="dg-progress-label" id="checkProgressLabel">0 test réalisé</div>
     </div>
     <ul class="checklist" id="checklistItems"></ul>
+    <div class="ai-tests-box">
+      <div class="ai-tests-head"><span class="ai-tests-spark">✨</span> Vérifications complémentaires IA</div>
+      <p class="ai-tests-desc">Des points de contrôle pertinents pour cette panne, en plus du référentiel.</p>
+      <button class="btn btn-secondary" id="aiTestsBtn" onclick="suggererTestsIA()">✨ Suggérer des vérifications</button>
+      <div id="aiTestsResult"></div>
+    </div>
     <div class="dg-sticky-bar">
       <div class="action-row">
         <button class="btn btn-secondary" onclick="markResolved()">✓ Problème résolu par un test</button>

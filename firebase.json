@@ -36,6 +36,10 @@
       {
         "source": "/api/admin-write",
         "function": "adminWrite"
+      },
+      {
+        "source": "/api/suggest-tests",
+        "function": "suggestTests"
       }
     ]
   }

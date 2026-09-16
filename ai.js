@@ -61,12 +61,16 @@ async function suggererSymptomeIA() {
   }
 
   const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
-  if (!famille || famille.symptomes.length === 0) {
-    resultEl.innerHTML = '<p class="ai-error">Aucun symptôme disponible pour cette famille.</p>';
+  // Recherche limitée aux symptômes de l'appareil sélectionné.
+  const visibles = (state.symptomeIndexes && state.symptomeIndexes.length > 0)
+    ? state.symptomeIndexes
+    : famille ? famille.symptomes.map((_, i) => i) : [];
+  if (!famille || visibles.length === 0) {
+    resultEl.innerHTML = '<p class="ai-error">Aucun symptôme disponible pour cet appareil.</p>';
     return;
   }
 
-  const symptomesLibelles = famille.symptomes.map(s => s.symptome);
+  const symptomesLibelles = visibles.map(i => famille.symptomes[i].symptome);
 
   btn.disabled = true;
   btn.classList.add('is-loading');
@@ -88,11 +92,11 @@ async function suggererSymptomeIA() {
     }
 
     const { index, piste } = data.suggestion;
-    const symptomeValide = index !== undefined && index !== null && index >= 0 && index < symptomesLibelles.length;
+    const symptomeValide = index !== undefined && index !== null && index >= 0 && index < visibles.length;
 
     if (symptomeValide) {
       resultEl.innerHTML = '';
-      selectSymptome(index);
+      selectSymptome(visibles[index]);
       return;
     }
 
@@ -112,6 +116,7 @@ async function suggererSymptomeIA() {
 
       const indexGenere = famille.symptomes.length;
       famille.symptomes.push(symptomeGenere);
+      if (Array.isArray(state.symptomeIndexes)) state.symptomeIndexes.push(indexGenere);
 
       DERNIERE_PISTE = {
         description: description.charAt(0).toUpperCase() + description.slice(1),

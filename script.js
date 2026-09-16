@@ -6,7 +6,7 @@
 
 
 let REFERENTIEL = { familles: [] };
-let state = { categorie: "Tous", familleId: null, appareil: null, symptomeIndex: null, checked: {} };
+let state = { categorie: "Tous", familleId: null, appareil: null, symptomeIndex: null, symptomeIndexes: [], checked: {} };
 
 
 const ORIENTATIONS_INFO = {
@@ -39,7 +39,8 @@ const ICONES_MOTSCLES = [
   { mots: ['vaisselle'], icone: '🍽️' },
   { mots: ['cuisson', 'four', 'plaque', 'induction', 'vitrocéramique', 'vitroceramique', 'gaz', 'cuisinière', 'cuisiniere'], icone: '🔥' },
   { mots: ['hotte'], icone: '💨' },
-  { mots: ['micro-ondes', 'micro ondes'], icone: '📡' },
+  { mots: ['micro-ondes', 'micro ondes'], icone: '♨️' },
+  { mots: ['aspirateur robot'], icone: '🤖' },
   { mots: ['petit électroménager', 'petit electromenager', 'robot', 'cafetière', 'cafetiere', 'expresso', 'bouilloire', 'mixeur', 'blender', 'grille-pain', 'grille pain', 'friteuse'], icone: '☕' },
   { mots: ['aspirateur'], icone: '🧹' },
   { mots: ['téléviseur', 'televiseur', 'tv led', 'tv oled', 'tv qled', 'vidéoprojecteur', 'videoprojecteur'], icone: '📺' },
@@ -50,11 +51,17 @@ const ICONES_MOTSCLES = [
   { mots: ['disque dur', 'ssd'], icone: '💾' },
   { mots: ['téléphonie', 'telephonie', 'smartphone', 'téléphone', 'telephone', 'dect'], icone: '📱' },
   { mots: ['montre connectée', 'montre connectee'], icone: '⌚' },
-  { mots: ['écouteurs', 'ecouteurs'], icone: '🎧' },
-  { mots: ['climatisation', 'climatiseur'], icone: '🌡️' },
+  { mots: ['casque gaming'], icone: '🎮' },
+  { mots: ['casque', 'écouteurs', 'ecouteurs'], icone: '🎧' },
+  { mots: ['climatisation', 'climatiseur', 'sèche-serviettes', 'seche-serviettes'], icone: '🌡️' },
+  { mots: ['déshumidificateur', 'deshumidificateur'], icone: '💧' },
   { mots: ['chauffage', 'radiateur'], icone: '🔥' },
-  { mots: ['gaming', 'console'], icone: '🎮' },
-  { mots: ['photo', 'appareil photo', 'caméra', 'camera'], icone: '📷' },
+  { mots: ['gaming', 'console', 'manette', 'volant', 'casque gaming'], icone: '🎮' },
+  { mots: ['hybride', 'reflex'], icone: '📷' },
+  { mots: ['drone'], icone: '🚁' },
+  { mots: ['ipad'], icone: '📱' },
+  { mots: ['liseuse'], icone: '📖' },
+  { mots: ['photo', 'appareil photo', 'caméra', 'camera', 'compact'], icone: '📷' },
   { mots: ['domotique', 'connecté', 'connecte'], icone: '🏠' }
 ];
 
@@ -199,14 +206,11 @@ function renderFamilyGrid(filter = "") {
     return;
   }
   grid.innerHTML = familles.map(fam => {
-    const nbAppareils = (fam.produits || []).length;
-    const nbSymptomes = (fam.symptomes || []).length;
     return `
     <div class="card" onclick="selectFamille('${fam.id}')">
       <div class="card-icon">${iconeFamille(fam.nom)}</div>
       <div class="dg-card-body">
         <h3>${fam.nom}</h3>
-        <p class="dg-card-meta">${nbAppareils} appareil${nbAppareils > 1 ? 's' : ''} · ${nbSymptomes} symptôme${nbSymptomes > 1 ? 's' : ''}</p>
       </div>
       <span class="dg-card-chevron">→</span>
     </div>
@@ -231,10 +235,8 @@ function selectFamille(id) {
   document.getElementById('appareilTitle').textContent = famille.nom;
   document.getElementById('appareilGrid').innerHTML = famille.produits.map(p => `
     <div class="card" onclick="selectAppareil('${p.replace(/'/g, "\\'")}')">
-      <div class="card-icon">${iconeAppareil(p)}</div>
       <div class="dg-card-body">
         <h3>${p}</h3>
-        <p class="dg-card-meta">${famille.symptomes.length} symptôme${famille.symptomes.length > 1 ? 's' : ''} au référentiel</p>
       </div>
       <span class="dg-card-chevron">→</span>
     </div>
@@ -248,15 +250,26 @@ function selectFamille(id) {
 function selectAppareil(nom) {
   state.appareil = nom;
   const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
+  // Symptômes applicables à cet appareil : champ `appareils` vide/absent = tous.
+  state.symptomeIndexes = famille.symptomes
+    .map((s, i) => i)
+    .filter(i => {
+      const a = famille.symptomes[i].appareils;
+      return !Array.isArray(a) || a.length === 0 || a.includes(nom);
+    });
   document.getElementById('symptomTitle').textContent = famille.nom + " — " + nom;
   document.getElementById('symptomSub').textContent = "Appareil sélectionné : " + nom;
-  document.getElementById('symptomList').innerHTML = famille.symptomes.map((s, i) => `
-    <div class="symptom-item" onclick="selectSymptome(${i})">
+  document.getElementById('symptomList').innerHTML = state.symptomeIndexes.length === 0
+    ? `<div class="empty-state">Aucun symptôme pour cet appareil. Utilise la recherche IA ci-dessus.</div>`
+    : state.symptomeIndexes.map((realIdx, i) => {
+      const s = famille.symptomes[realIdx];
+      return `
+    <div class="symptom-item" onclick="selectSymptome(${realIdx})">
       <span class="dg-sym-num">${i + 1}</span>
       <span>${s.symptome}</span>
       <span class="arrow">→</span>
     </div>
-  `).join('');
+  `;}).join('');
   goToStep('symptome');
 }
 
@@ -266,16 +279,91 @@ function selectSymptome(index) {
   state.checked = {};
   const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
   const symptome = famille.symptomes[index];
+  if (!Array.isArray(symptome._aiTests)) symptome._aiTests = [];
   document.getElementById('checklistTitle').textContent = symptome.symptome;
-  document.getElementById('checklistItems').innerHTML = symptome.tests.map((t, i) => `
-    <li class="check-item" id="check-${i}" onclick="toggleCheck(${i})">
-      <div class="check-box">✓</div>
-      <div class="check-label">${t}</div>
-    </li>
-  `).join('');
+  document.getElementById('aiTestsResult').innerHTML = '';
+  const btn = document.getElementById('aiTestsBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.classList.remove('is-loading');
+    btn.textContent = symptome._aiTests.length > 0 ? '✨ Suggérer à nouveau' : '✨ Suggérer des vérifications';
+  }
+  renderChecklist();
   document.getElementById('confirmBreakdown').disabled = true;
   updateCheckProgress();
   goToStep('checklist');
+}
+
+
+function renderChecklist() {
+  const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
+  const symptome = famille.symptomes[state.symptomeIndex];
+  const nbIA = symptome._aiTests.length;
+  const debutIA = symptome.tests.length - nbIA;
+  document.getElementById('checklistItems').innerHTML = symptome.tests.map((t, i) => {
+    const estIA = i >= debutIA;
+    return `
+    <li class="check-item${state.checked[i] ? ' checked' : ''}${estIA ? ' ai-test' : ''}" id="check-${i}" onclick="toggleCheck(${i})">
+      <div class="check-box">✓</div>
+      <div class="check-label">${t}${estIA ? ' <span class="ai-test-badge">✨ IA</span>' : ''}</div>
+    </li>
+  `;}).join('');
+}
+
+
+async function suggererTestsIA() {
+  const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
+  const symptome = famille.symptomes[state.symptomeIndex];
+  const btn = document.getElementById('aiTestsBtn');
+  const resultEl = document.getElementById('aiTestsResult');
+
+  btn.disabled = true;
+  btn.classList.add('is-loading');
+  resultEl.innerHTML = '<p class="ai-tests-loading">Analyse de la panne en cours...</p>';
+
+  try {
+    const response = await fetch('/api/suggest-tests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        appareil: state.appareil,
+        symptome: symptome.symptome,
+        cause: symptome.cause || '',
+        tests: symptome.tests
+      })
+    });
+    const data = await response.json();
+
+    if (!data.ok || !Array.isArray(data.tests) || data.tests.length === 0) {
+      resultEl.innerHTML = `<p class="ai-tests-error">${data.error || 'Aucune suggestion pour le moment.'}</p>`;
+      return;
+    }
+
+    const existants = new Set(symptome.tests.map(t => t.trim().toLowerCase()));
+    const nouvelles = data.tests
+      .map(t => (typeof t === 'string' ? t.trim() : ''))
+      .filter(t => t && !existants.has(t.toLowerCase()));
+
+    if (nouvelles.length === 0) {
+      resultEl.innerHTML = '<p class="ai-tests-empty">Le référentiel couvre déjà cette panne, rien à ajouter.</p>';
+      return;
+    }
+
+    nouvelles.forEach(t => {
+      symptome.tests.push(t);
+      symptome._aiTests.push(t);
+    });
+    renderChecklist();
+    updateCheckProgress();
+    resultEl.innerHTML = `<p class="ai-tests-ok">✓ ${nouvelles.length} vérification${nouvelles.length > 1 ? 's' : ''} ajoutée${nouvelles.length > 1 ? 's' : ''} à la liste.</p>`;
+  } catch (err) {
+    console.error('Erreur suggestions tests:', err);
+    resultEl.innerHTML = '<p class="ai-tests-error">Erreur de connexion. Réessayez.</p>';
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('is-loading');
+    btn.textContent = '✨ Suggérer à nouveau';
+  }
 }
 
 
@@ -356,7 +444,6 @@ function buildDiagnosticTextePanne(famille, appareil, symptome, commentaire) {
     texte += `  ${i + 1}. ${t}\n`;
   });
   texte += `\nPanne constatée : OUI — confirmée après réalisation des tests de pré-diagnostic ci-dessus\n`;
-  texte += `Cause probable : ${symptome.cause}\n`;
   if (commentaire && commentaire.trim()) {
     texte += `\nCommentaire : ${commentaire.trim()}\n`;
   }
@@ -421,7 +508,6 @@ function renderResult(resolved) {
     <div class="action-row">
       <button class="btn btn-secondary" onclick="resetAll()">Annuler</button>
       <button class="btn btn-copy" id="copyBtn" onclick="copierDiagnostic(true)">📋 Copier le diagnostic</button>
-      <button class="btn btn-primary" onclick="createSavDossier()">Enregistrer le diagnostic →</button>
     </div>
   `;
 }
@@ -460,51 +546,11 @@ function copierDiagnostic(panneConstatee) {
     console.error('Erreur copie presse-papiers:', err);
     alert("Impossible de copier automatiquement. Sélectionnez le texte manuellement.");
   });
-
-
-  enregistrerHistorique(!panneConstatee, commentaire);
-}
-
-
-async function enregistrerHistorique(resolu, commentaire) {
-  const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
-  const symptome = famille.symptomes[state.symptomeIndex];
-  const testsRealises = resolu ? symptome.tests : getTestsRealises(symptome);
-
-
-  const payload = {
-    famille_id: famille.id,
-    symptome_id: symptome.id,
-    famille_nom: famille.nom,
-    symptome_libelle: symptome.symptome,
-    appareil: state.appareil || '',
-    resolu: resolu,
-    orientation: resolu ? null : symptome.orientation,
-    tests_realises: testsRealises,
-    notes: commentaire || ''
-  };
-
-
-  try {
-    await db.collection('historique').add({
-      ...payload,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-  } catch (error) {
-    console.error("Erreur enregistrement historique:", error);
-  }
-}
-
-
-function createSavDossier() {
-  const commentaire = document.getElementById('notes') ? document.getElementById('notes').value : '';
-  enregistrerHistorique(false, commentaire);
-  alert("Diagnostic enregistré dans l'historique B'Expert SAV. Utilisez le bouton « Copier le diagnostic » pour le coller dans votre outil interne de gestion SAV.");
 }
 
 
 function resetAll() {
-  state = { categorie: "Tous", familleId: null, appareil: null, symptomeIndex: null, checked: {} };
+  state = { categorie: "Tous", familleId: null, appareil: null, symptomeIndex: null, symptomeIndexes: [], checked: {} };
   document.getElementById('familySearch').value = '';
   renderCatTabs();
   renderFamilyGrid();

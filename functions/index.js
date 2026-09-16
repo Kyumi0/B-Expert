@@ -100,6 +100,69 @@ export const adminWrite = onRequest(
   }
 );
 
+function buildTestsPrompt(appareil, symptome, cause, testsExistants) {
+  const liste = testsExistants.map((t, i) => `${i + 1}. ${t}`).join("\n");
+  return `Tu es un technicien SAV Boulanger (électroménager et multimédia).
+Pour l'appareil « ${appareil} » présentant le symptôme « ${symptome} »${cause ? ` (cause probable : ${cause})` : ''}, propose 2 à 4 vérifications COMPLÉMENTAIRES que les tests déjà prévus ci-dessous ne couvrent pas :
+${liste || '(aucun test prévu)'}
+
+Règles :
+- Phases courtes à l'impératif, réalisables en magasin avec le client, sans outil spécialisé ni démontage.
+- Ne répète aucun des tests listés, même reformulé.
+- Aucune mention d'intelligence artificielle.
+
+Réponds UNIQUEMENT avec un objet JSON strictement de cette forme, sans texte autour :
+{"tests": ["<vérification 1>", "<vérification 2>", "<vérification 3 optionnelle>", "<vérification 4 optionnelle>"]}`;
+}
+
+// POST /api/suggest-tests  { appareil, symptome, cause?, tests? }
+export const suggestTests = onRequest(
+  { cors: true, secrets: [GROQ_API_KEY, CEREBRAS_API_KEY, GEMINI_API_KEY], timeoutSeconds: 60, invoker: "public" },
+  async (req, res) => {
+    if (req.method === "OPTIONS") {
+      res.status(204).end();
+      return;
+    }
+    if (req.method !== "POST") {
+      res.setHeader("Allow", "POST");
+      res.status(405).json({ ok: false, error: "Méthode non autorisée" });
+      return;
+    }
+    const { appareil, symptome, cause, tests } = req.body || {};
+    if (!appareil || !symptome) {
+      res.status(400).json({ ok: false, error: "Appareil ou symptôme manquant" });
+      return;
+    }
+    const existants = Array.isArray(tests) ? tests : [];
+    const prompt = buildTestsPrompt(appareil, symptome, cause || "", existants);
+    const echecs = [];
+    for (const provider of PROVIDERS) {
+      const resultat = await appellerProvider(provider, prompt);
+      if (resultat.ok) {
+        const raw = resultat.suggestion;
+        const liste = Array.isArray(raw) ? raw : raw.tests;
+        if (Array.isArray(liste) && liste.length > 0) {
+          if (echecs.length > 0) {
+            console.warn(`Bascule tests après échec de : ${echecs.join(", ")}. Réponse fournie par ${resultat.fournisseur}.`);
+          }
+          res.status(200).json({ ok: true, tests: liste.filter((t) => typeof t === "string" && t.trim()).slice(0, 4) });
+          return;
+        }
+        echecs.push(`${provider.nom} : format inattendu`);
+        continue;
+      }
+      echecs.push(resultat.raison);
+      // On essaie toujours le provider suivant (une 400 filtre de contenu
+      // ou 401 clé chez l'un n'empêche pas les autres de répondre).
+    }
+    console.error("Tous les fournisseurs IA (tests) ont échoué:", echecs.join(" | "));
+    res.status(502).json({
+      ok: false,
+      error: "Suggestions indisponibles pour le moment, tous les services sont momentanément saturés",
+    });
+  }
+);
+
 // POST /api/verify-password  (via Hosting rewrite -> verifyPassword)
 export const verifyPassword = onRequest(
   { cors: true, secrets: [ADMIN_PASSWORD], invoker: "public" },
@@ -264,7 +327,8 @@ export const suggestSymptom = onRequest(
         return;
       }
       echecs.push(resultat.raison);
-      if (!resultat.retryable) break;
+      // On essaie toujours le provider suivant (une 400 filtre de contenu
+      // ou 401 clé chez l'un n'empêche pas les autres de répondre).
     }
     console.error("Tous les fournisseurs IA ont échoué:", echecs.join(" | "));
     res.status(502).json({
