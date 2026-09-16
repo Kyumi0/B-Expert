@@ -472,6 +472,7 @@ function renderResult(resolved) {
       </div>
       <textarea id="notes" placeholder="Commentaire optionnel (précisions sur la résolution, remarques client...)" oninput="rafraichirApercu(false)"></textarea>
       <div class="copy-preview" id="copyPreview">${texteInitial}</div>
+      <p class="dg-next-step"><span>📋</span> Copie / Colle le compte rendu dans le dossier du produit puis passe-le en résolu.</p>
       <div class="action-row">
         <button class="btn btn-copy" id="copyBtn" onclick="copierDiagnostic(false)">📋 Copier le diagnostic</button>
         <button class="btn btn-primary" onclick="resetAll()">Nouveau diagnostic</button>
@@ -505,6 +506,7 @@ function renderResult(resolved) {
     </div>
     <textarea id="notes" placeholder="Commentaire optionnel (numéro de série, remarques client...)" oninput="rafraichirApercu(true)"></textarea>
     <div class="copy-preview" id="copyPreview">${texteInitial}</div>
+    <p class="dg-next-step"><span>📋</span> Copie / Colle le compte rendu dans le dossier du produit puis déclenche le SAV.</p>
     <div class="action-row">
       <button class="btn btn-secondary" onclick="resetAll()">Annuler</button>
       <button class="btn btn-copy" id="copyBtn" onclick="copierDiagnostic(true)">📋 Copier le diagnostic</button>

@@ -709,3 +709,24 @@ html.dark-mode .dg-sym-num {
   margin-left: 6px;
   white-space: nowrap;
 }
+
+/* Consigne d'étape suivante sous le compte rendu (page résultat) */
+.dg-next-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  background: var(--dg-orange-soft);
+  border: 1px solid rgba(243, 112, 33, .3);
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--dg-ink);
+}
+
+.dg-next-step span {
+  font-size: 16px;
+  line-height: 1.4;
+}
