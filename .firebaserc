@@ -1,5 +1,15 @@
 {
   "projects": {
     "default": "b-expert-b9d13"
-  }
+  },
+  "targets": {
+    "b-expert-b9d13": {
+      "hosting": {
+        "b-expert-b9d13": [
+          "b-expert"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

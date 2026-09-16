@@ -11,7 +11,7 @@
   ],
   "hosting": {
     "public": ".",
-    "site": "b-expert-b9d13",
+    "site": "b-expert",
     "ignore": [
       "firebase.json",
       "**/.*",
