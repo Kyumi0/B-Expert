@@ -1,10 +1,104 @@
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+const admin = require("firebase-admin");
+
+if (!admin.apps.length) admin.initializeApp();
+const db = admin.firestore();
+const FieldValue = admin.firestore.FieldValue;
 
 const ADMIN_PASSWORD = defineSecret("ADMIN_PASSWORD");
 const GROQ_API_KEY = defineSecret("GROQ_API_KEY");
 const CEREBRAS_API_KEY = defineSecret("CEREBRAS_API_KEY");
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
+
+function motDePasseOk(req) {
+  const attendu = ADMIN_PASSWORD.value() || process.env.ADMIN_PASSWORD;
+  if (!attendu) return "config";
+  return (req.body || {}).password === attendu ? true : false;
+}
+
+// POST /api/admin-write  { password, op: create|update|delete, collection: familles|symptomes|tests, id?, data? }
+const ADMIN_COLLECTIONS = ["familles", "symptomes", "tests"];
+
+export const adminWrite = onRequest(
+  { cors: true, secrets: [ADMIN_PASSWORD], invoker: "public" },
+  async (req, res) => {
+    if (req.method === "OPTIONS") {
+      res.status(204).end();
+      return;
+    }
+    if (req.method !== "POST") {
+      res.setHeader("Allow", "POST");
+      res.status(405).json({ ok: false, error: "Méthode non autorisée" });
+      return;
+    }
+    const check = motDePasseOk(req);
+    if (check === "config") {
+      res.status(500).json({ ok: false, error: "Configuration serveur manquante" });
+      return;
+    }
+    if (!check) {
+      res.status(401).json({ ok: false, error: "Non autorisé" });
+      return;
+    }
+    const { op, collection, id, data } = req.body || {};
+    // Lecture des suggestions IA (file de validation admin).
+    if (op === "list" && collection === "suggestions") {
+      const snap = await db.collection("suggestions").orderBy("createdAt", "desc").limit(100).get();
+      res.status(200).json({ ok: true, items: snap.docs.map((d) => ({ id: d.id, ...d.data() })) });
+      return;
+    }
+    if (!["create", "update", "delete"].includes(op) || !ADMIN_COLLECTIONS.includes(collection)) {
+      // Seule exception : suppression d'une suggestion IA (refus admin).
+      if (!(op === "delete" && collection === "suggestions" && id)) {
+        res.status(400).json({ ok: false, error: "Opération invalide" });
+        return;
+      }
+      await db.collection("suggestions").doc(id).delete();
+      res.status(200).json({ ok: true });
+      return;
+    }
+    try {
+      const col = db.collection(collection);
+      if (op === "create") {
+        const ref = await col.add({ ...(data || {}), updatedAt: FieldValue.serverTimestamp() });
+        res.status(200).json({ ok: true, id: ref.id });
+        return;
+      }
+      if (!id || typeof id !== "string") {
+        res.status(400).json({ ok: false, error: "ID manquant" });
+        return;
+      }
+      if (op === "update") {
+        await col.doc(id).update({ ...(data || {}), updatedAt: FieldValue.serverTimestamp() });
+        res.status(200).json({ ok: true });
+        return;
+      }
+      // Suppression en cascade (remplace les FK Supabase) :
+      // famille -> ses symptomes -> leurs tests | symptome -> ses tests.
+      const batch = db.batch();
+      if (collection === "familles") {
+        const symp = await db.collection("symptomes").where("famille_id", "==", id).get();
+        for (const s of symp.docs) {
+          const t = await db.collection("tests").where("symptome_id", "==", s.id).get();
+          t.docs.forEach((d) => batch.delete(d.ref));
+          batch.delete(s.ref);
+        }
+      } else if (collection === "symptomes") {
+        const t = await db.collection("tests").where("symptome_id", "==", id).get();
+        t.docs.forEach((d) => batch.delete(d.ref));
+      }
+      batch.delete(col.doc(id));
+      await batch.commit();
+      res.status(200).json({ ok: true });
+    } catch (err) {
+      console.error("adminWrite:", err);
+      res.status(500).json({ ok: false, error: "Erreur serveur" });
+    }
+  }
+);
 
 // POST /api/verify-password  (via Hosting rewrite -> verifyPassword)
 export const verifyPassword = onRequest(

@@ -1,11 +1,27 @@
 /* =========================================================
    B'EXPERT SAV — Administration du référentiel
-   Ecriture directe dans Supabase (diag_familles, diag_symptomes, diag_tests)
+   Lecture directe dans Firestore (familles, symptomes, tests).
+   Ecritures via /api/admin-write (Cloud Function, verif ADMIN_PASSWORD).
    L'appel a chargerTout() est declenche par admin-auth.js
    apres verification du mot de passe.
    ========================================================= */
 
-let CACHE = { familles: [], symptomes: [], tests: [] };
+const ADMIN_PWD_KEY = 'bexpertsav_admin_pwd';
+
+function adminPassword() {
+  return sessionStorage.getItem(ADMIN_PWD_KEY) || '';
+}
+
+async function apiAdmin(op, collection, id, data) {
+  const response = await fetch('/api/admin-write', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: adminPassword(), op, collection, id, data })
+  });
+  return response.json();
+}
+
+let CACHE = { familles: [], symptomes: [], tests: [], suggestions: [] };
 let EDITION = { type: null, id: null };
 
 function showToast(message, isError = false) {
@@ -27,18 +43,27 @@ function confirmerSuppression(message) {
 
 async function chargerTout() {
   try {
-    const { data: familles, error: errF } = await supabaseClient.from('diag_familles').select('*').order('ordre');
-    if (errF) throw errF;
+    const [famSnap, sympSnap, testsSnap] = await Promise.all([
+      db.collection('familles').orderBy('ordre').get(),
+      db.collection('symptomes').orderBy('ordre').get(),
+      db.collection('tests').orderBy('ordre').get()
+    ]);
+    const familles = famSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const symptomes = sympSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const tests = testsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    const { data: symptomes, error: errS } = await supabaseClient.from('diag_symptomes').select('*').order('ordre');
-    if (errS) throw errS;
-
-    const { data: tests, error: errT } = await supabaseClient.from('diag_tests').select('*').order('ordre');
-    if (errT) throw errT;
+    let suggestions = [];
+    try {
+      const sug = await apiAdmin('list', 'suggestions');
+      if (sug.ok && Array.isArray(sug.items)) suggestions = sug.items;
+    } catch (e) {
+      console.error("Suggestions inaccessibles:", e);
+    }
 
     CACHE.familles = familles || [];
     CACHE.symptomes = symptomes || [];
     CACHE.tests = tests || [];
+    CACHE.suggestions = suggestions;
 
     remplirSelectsFamilles();
     afficherFamilles();
@@ -52,9 +77,10 @@ async function chargerTout() {
 
     remplirSymptomesPourTest();
     afficherTestsExistants();
+    afficherSuggestions();
   } catch (err) {
     console.error("Erreur de chargement admin B'Expert SAV:", err);
-    showToast("Erreur de chargement : " + (err.message || "connexion Supabase impossible"), true);
+    showToast("Erreur de chargement : " + (err.message || "connexion impossible"), true);
     document.getElementById('listeFamilles').innerHTML =
       '<p class="item-meta">Erreur de chargement. Ouvrez la console (F12) pour le détail : ' + (err.message || err) + '</p>';
   }
@@ -122,6 +148,7 @@ function annulerEdition() {
   afficherAppareils();
   afficherSymptomes();
   afficherTestsExistants();
+  afficherSuggestions();
 }
 
 async function enregistrerFamille(id) {
@@ -129,9 +156,9 @@ async function enregistrerFamille(id) {
   const categorie = document.getElementById('edit_famille_categorie_' + id).value;
   const ordre = parseInt(document.getElementById('edit_famille_ordre_' + id).value, 10) || 0;
 
-  const { error } = await supabaseClient.from('diag_familles').update({ nom, categorie, ordre }).eq('id', id);
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  const result = await apiAdmin('update', 'familles', id, { nom, categorie, ordre });
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return;
   }
   showToast("Famille mise à jour.");
@@ -142,9 +169,9 @@ async function enregistrerFamille(id) {
 async function supprimerFamille(id, nom) {
   if (!confirmerSuppression(`Supprimer la famille « ${nom} » ? Tous ses diagnostics et points de vérification associés seront également supprimés. Cette action est irréversible.`)) return;
 
-  const { error } = await supabaseClient.from('diag_familles').delete().eq('id', id);
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  const result = await apiAdmin('delete', 'familles', id);
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "suppression impossible"), true);
     return;
   }
   showToast("Famille « " + nom + " » supprimée.");
@@ -197,9 +224,9 @@ async function enregistrerAppareil(familleId, idx) {
   const nouveauxProduits = [...(famille.produits || [])];
   nouveauxProduits[idx] = nouveauNom;
 
-  const { error } = await supabaseClient.from('diag_familles').update({ produits: nouveauxProduits }).eq('id', familleId);
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  const result = await apiAdmin('update', 'familles', familleId, { produits: nouveauxProduits });
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return;
   }
   showToast("Appareil mis à jour.");
@@ -213,9 +240,9 @@ async function supprimerAppareil(familleId, idx, nom) {
   const famille = CACHE.familles.find(f => f.id === familleId);
   const nouveauxProduits = (famille.produits || []).filter((_, i) => i !== idx);
 
-  const { error } = await supabaseClient.from('diag_familles').update({ produits: nouveauxProduits }).eq('id', familleId);
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  const result = await apiAdmin('update', 'familles', familleId, { produits: nouveauxProduits });
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return;
   }
   showToast("Appareil « " + nom + " » supprimé.");
@@ -277,9 +304,9 @@ async function enregistrerSymptome(id) {
   const cause_probable = document.getElementById('edit_symptome_cause_' + id).value.trim();
   const orientation = document.getElementById('edit_symptome_orientation_' + id).value;
 
-  const { error } = await supabaseClient.from('diag_symptomes').update({ libelle, cause_probable, orientation }).eq('id', id);
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  const result = await apiAdmin('update', 'symptomes', id, { libelle, cause_probable, orientation });
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return;
   }
   showToast("Diagnostic mis à jour.");
@@ -290,9 +317,9 @@ async function enregistrerSymptome(id) {
 async function supprimerSymptome(id, libelle) {
   if (!confirmerSuppression(`Supprimer le diagnostic « ${libelle} » ? Tous ses points de vérification associés seront également supprimés.`)) return;
 
-  const { error } = await supabaseClient.from('diag_symptomes').delete().eq('id', id);
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  const result = await apiAdmin('delete', 'symptomes', id);
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "suppression impossible"), true);
     return;
   }
   showToast("Diagnostic « " + libelle + " » supprimé.");
@@ -362,9 +389,9 @@ function editerTest(id) {
 async function enregistrerTest(id) {
   const libelle = document.getElementById('edit_test_' + id).value.trim();
 
-  const { error } = await supabaseClient.from('diag_tests').update({ libelle }).eq('id', id);
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  const result = await apiAdmin('update', 'tests', id, { libelle });
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return;
   }
   showToast("Point de vérification mis à jour.");
@@ -375,9 +402,9 @@ async function enregistrerTest(id) {
 async function supprimerTest(id, libelle) {
   if (!confirmerSuppression(`Supprimer le point de vérification « ${libelle} » ?`)) return;
 
-  const { error } = await supabaseClient.from('diag_tests').delete().eq('id', id);
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  const result = await apiAdmin('delete', 'tests', id);
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "suppression impossible"), true);
     return;
   }
   showToast("Point de vérification supprimé.");
@@ -393,12 +420,12 @@ async function ajouterFamille(event) {
   const code = document.getElementById('familleCode').value.trim().toLowerCase().replace(/\s+/g, '_');
   const ordre = parseInt(document.getElementById('familleOrdre').value, 10) || 0;
 
-  const { error } = await supabaseClient.from('diag_familles').insert([{
+  const result = await apiAdmin('create', 'familles', null, {
     nom, categorie, code, ordre, produits: []
-  }]);
+  });
 
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return false;
   }
 
@@ -422,13 +449,10 @@ async function ajouterAppareil(event) {
 
   const nouveauxProduits = [...(famille.produits || []), nom];
 
-  const { error } = await supabaseClient
-    .from('diag_familles')
-    .update({ produits: nouveauxProduits })
-    .eq('id', familleId);
+  const result = await apiAdmin('update', 'familles', familleId, { produits: nouveauxProduits });
 
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return false;
   }
 
@@ -451,12 +475,12 @@ async function ajouterSymptome(event) {
     return false;
   }
 
-  const { error } = await supabaseClient.from('diag_symptomes').insert([{
+  const result = await apiAdmin('create', 'symptomes', null, {
     famille_id, libelle, cause_probable, orientation, ordre
-  }]);
+  });
 
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return false;
   }
 
@@ -478,12 +502,12 @@ async function ajouterTest(event) {
     return false;
   }
 
-  const { error } = await supabaseClient.from('diag_tests').insert([{
+  const result = await apiAdmin('create', 'tests', null, {
     symptome_id, libelle, ordre
-  }]);
+  });
 
-  if (error) {
-    showToast("Erreur : " + error.message, true);
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "écriture impossible"), true);
     return false;
   }
 
@@ -492,4 +516,69 @@ async function ajouterTest(event) {
   document.getElementById('testOrdre').value = 10;
   await chargerTout();
   return false;
+}
+
+/* ============ SUGGESTIONS IA ============ */
+
+function afficherSuggestions() {
+  const el = document.getElementById('listeSuggestions');
+  if (!el) return;
+  if (CACHE.suggestions.length === 0) {
+    el.innerHTML = '<p class="item-meta">Aucune piste en attente. Les pistes générées par l\'IA apparaîtront ici.</p>';
+    return;
+  }
+  el.innerHTML = CACHE.suggestions.map(s => {
+    const tests = Array.isArray(s.tests) ? s.tests : [];
+    return `
+      <div class="admin-item">
+        <div class="admin-item-main">
+          <div class="item-title">🤖 ${s.description || '(sans description)'} <span class="item-badge">${s.orientation || 'atelier'}</span></div>
+          <div class="item-meta">Famille : ${s.famille_nom || s.famille_id || '?'}</div>
+          <div class="item-meta">Cause : ${s.cause_probable || '—'}</div>
+          <div class="item-meta">Tests : ${tests.length > 0 ? tests.join(' · ') : '—'}</div>
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-primary btn-sm" onclick="validerSuggestion('${s.id}')">✓ Valider</button>
+          <button class="btn btn-secondary btn-sm" onclick="refuserSuggestion('${s.id}')">Refuser</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function validerSuggestion(id) {
+  const s = CACHE.suggestions.find(x => x.id === id);
+  if (!s) return;
+
+  const r1 = await apiAdmin('create', 'symptomes', null, {
+    famille_id: s.famille_id,
+    libelle: s.description || 'Piste IA',
+    cause_probable: s.cause_probable || '',
+    orientation: ['atelier', 'echange', 'hors_garantie'].includes(s.orientation) ? s.orientation : 'atelier',
+    ordre: 50
+  });
+  if (!r1.ok) {
+    showToast("Erreur : " + (r1.error || "écriture impossible"), true);
+    return;
+  }
+
+  const tests = Array.isArray(s.tests) ? s.tests : [];
+  for (const [i, libelle] of tests.entries()) {
+    await apiAdmin('create', 'tests', null, { symptome_id: r1.id, libelle, ordre: (i + 1) * 10 });
+  }
+
+  await apiAdmin('delete', 'suggestions', id);
+  showToast("Piste ajoutée au référentiel.");
+  await chargerTout();
+}
+
+async function refuserSuggestion(id) {
+  if (!confirmerSuppression("Écarter cette piste proposée par l'IA ?")) return;
+
+  const result = await apiAdmin('delete', 'suggestions', id);
+  if (!result.ok) {
+    showToast("Erreur : " + (result.error || "suppression impossible"), true);
+    return;
+  }
+  showToast("Piste écartée.");
+  await chargerTout();
 }

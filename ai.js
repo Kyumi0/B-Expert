@@ -19,6 +19,37 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+// Dernière piste générée par l'IA, en attente de sauvegarde éventuelle.
+let DERNIERE_PISTE = null;
+
+async function sauvegarderPisteIA() {
+  const btn = document.getElementById('savePisteBtn');
+  const resultEl = document.getElementById('aiResult');
+  if (!DERNIERE_PISTE) return;
+  const famille = REFERENTIEL.familles.find(f => f.id === state.familleId);
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Enregistrement...';
+  }
+  try {
+    await db.collection('suggestions').add({
+      ...DERNIERE_PISTE,
+      famille_id: state.familleId,
+      famille_nom: famille ? famille.nom : '',
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    DERNIERE_PISTE = null;
+    if (resultEl) resultEl.innerHTML = '<p class="ai-empty">✓ Piste transmise au référentiel. Un administrateur la validera.</p>';
+  } catch (err) {
+    console.error('Erreur sauvegarde piste:', err);
+    if (resultEl) resultEl.innerHTML = '<p class="ai-error">Enregistrement impossible. Réessayez.</p>';
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '💾 Enregistrer cette piste au référentiel';
+    }
+  }
+}
+
 async function suggererSymptomeIA() {
   const description = document.getElementById('aiDescription').value.trim();
   const resultEl = document.getElementById('aiResult');
@@ -82,7 +113,14 @@ async function suggererSymptomeIA() {
       const indexGenere = famille.symptomes.length;
       famille.symptomes.push(symptomeGenere);
 
-      resultEl.innerHTML = '';
+      DERNIERE_PISTE = {
+        description: description.charAt(0).toUpperCase() + description.slice(1),
+        cause_probable: piste.cause_probable,
+        tests: testsPiste,
+        orientation: orientationPiste
+      };
+      resultEl.innerHTML = '<button class="btn btn-secondary" id="savePisteBtn" onclick="sauvegarderPisteIA()">💾 Enregistrer cette piste au référentiel</button>'
+        + '<p class="ai-empty">Piste construite par l\'IA : aucun symptôme du référentiel ne correspondait.</p>';
       selectSymptome(indexGenere);
       return;
     }

@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>try{if(localStorage.getItem('bexpert-theme')==='dark')document.documentElement.classList.add('dark-mode')}catch(e){}</script>
 <title>B'Expert SAV (beta)</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="accueil.css">
 <link rel="stylesheet" href="touch.css">
 <link rel="stylesheet" href="sidebar.css">
+<link rel="stylesheet" href="bdesk-theme.css">
 <style>
 .sidebar-logo {
   width: 34px !important;
@@ -32,13 +34,19 @@
 
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-brand">
-    <img src="assets/logo.svg" class="sidebar-logo" width="34" height="34" alt="B'Expert SAV">
+    <span class="brand-logo-mark"><img src="assets/logo.svg" class="sidebar-logo" width="24" height="24" alt="B'Expert SAV"></span>
     <h1>B'Expert <span class="accent-word">SAV (beta)</span></h1>
   </div>
   <div class="sidebar-nav">
     <a href="index.html" class="sidebar-link active"><span class="link-icon">🏠</span> Accueil</a>
     <a href="diagnostic.html" class="sidebar-link"><span class="link-icon">🛠️</span> Diagnostic</a>
     <a href="admin.html" class="sidebar-link"><span class="link-icon">⚙️</span> Administration</a>
+  </div>
+  <div class="sidebar-footer">
+    <button class="theme-toggle" onclick="toggleTheme()" data-theme-toggle aria-pressed="false" title="Basculer entre mode clair et sombre">
+      <span class="tt-track"><span class="tt-thumb"><span data-theme-icon>🌙</span></span></span>
+      <span data-theme-label>Mode sombre</span>
+    </button>
   </div>
 </nav>
 
@@ -144,6 +152,10 @@
 
 
 </main>
+<footer class="bdesk-footer">
+  <span><strong>B'Expert SAV</strong> · Outil de diagnostic magasin</span>
+  <span>Phase de test</span>
+</footer>
 </div>
 
 
@@ -151,5 +163,6 @@
 
 
 <script src="sidebar.js"></script>
+<script src="theme.js"></script>
 </body>
 </html>

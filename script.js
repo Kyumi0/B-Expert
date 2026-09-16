@@ -1,7 +1,7 @@
 /* =========================================================
    B'EXPERT SAV - Logique applicative
    Les donnees (familles, symptomes, tests) sont chargees
-   depuis Supabase (projet SAV-Diagnostic) au demarrage.
+   depuis Firestore (projet B'Expert) au demarrage.
    ========================================================= */
 
 
@@ -90,34 +90,19 @@ async function chargerReferentiel() {
     </div>`).join('');
 
 
-  const { data: familles, error: errFamilles } = await supabaseClient
-    .from('diag_familles')
-    .select('id, code, nom, categorie, produits, ordre')
-    .order('ordre', { ascending: true });
-
-
-  if (errFamilles) {
-    grid.innerHTML = '<div class="empty-state">Erreur de chargement du référentiel. Vérifiez la connexion Supabase.</div>';
-    console.error(errFamilles);
-    return;
-  }
-
-
-  const { data: symptomes, error: errSymptomes } = await supabaseClient
-    .from('diag_symptomes')
-    .select('id, famille_id, libelle, cause_probable, orientation, ordre')
-    .order('ordre', { ascending: true });
-
-
-  const { data: tests, error: errTests } = await supabaseClient
-    .from('diag_tests')
-    .select('id, symptome_id, libelle, ordre')
-    .order('ordre', { ascending: true });
-
-
-  if (errSymptomes || errTests) {
-    grid.innerHTML = '<div class="empty-state">Erreur de chargement des symptômes/tests.</div>';
-    console.error(errSymptomes, errTests);
+  let familles, symptomes, tests;
+  try {
+    const [famSnap, sympSnap, testsSnap] = await Promise.all([
+      db.collection('familles').orderBy('ordre').get(),
+      db.collection('symptomes').orderBy('ordre').get(),
+      db.collection('tests').orderBy('ordre').get()
+    ]);
+    familles = famSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    symptomes = sympSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    tests = testsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (err) {
+    grid.innerHTML = '<div class="empty-state">Erreur de chargement du référentiel. Vérifiez la connexion.</div>';
+    console.error(err);
     return;
   }
 
@@ -500,8 +485,14 @@ async function enregistrerHistorique(resolu, commentaire) {
   };
 
 
-  const { error } = await supabaseClient.from('diag_historique').insert([payload]);
-  if (error) console.error("Erreur enregistrement historique:", error);
+  try {
+    await db.collection('historique').add({
+      ...payload,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  } catch (error) {
+    console.error("Erreur enregistrement historique:", error);
+  }
 }
 
 

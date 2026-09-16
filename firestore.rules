@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Référentiel : lecture publique (outil diagnostic), aucune écriture cliente.
+    // Les écritures admin passent par Cloud Functions (vérif ADMIN_PASSWORD).
+    match /familles/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /symptomes/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /tests/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Historique : création publique (page diagnostic), lecture/écriture verrouillées.
+    match /historique/{id} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+
+    // Suggestions IA : création publique (pistes générées), le reste via admin.
+    match /suggestions/{id} {
+      allow create: if true;
+      allow read, update, delete: if false;
+    }
+  }
+}

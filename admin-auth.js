@@ -1,11 +1,13 @@
 /* =========================================================
    B'EXPERT SAV — Authentification de l'espace admin
-   Verification du mot de passe via la fonction serverless
-   Vercel /api/verify-password (variable d'environnement
-   ADMIN_PASSWORD configuree sur le dashboard Vercel).
+   Verification du mot de passe via la fonction
+   /api/verify-password (secret ADMIN_PASSWORD).
+   Le mot de passe est conservé en session pour signer
+   les écritures admin (/api/admin-write).
    ========================================================= */
 
 const SESSION_KEY = 'bexpertsav_admin_auth';
+const SESSION_PWD_KEY = 'bexpertsav_admin_pwd';
 
 function estAuthentifie() {
   return sessionStorage.getItem(SESSION_KEY) === 'true';
@@ -47,6 +49,7 @@ async function verifierMotDePasse(event) {
 
     if (result.ok) {
       sessionStorage.setItem(SESSION_KEY, 'true');
+      sessionStorage.setItem(SESSION_PWD_KEY, password);
       afficherEcranAdmin();
     } else {
       errorEl.textContent = 'Mot de passe incorrect.';
@@ -66,6 +69,7 @@ async function verifierMotDePasse(event) {
 
 function deconnecter() {
   sessionStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_PWD_KEY);
   afficherEcranConnexion();
   document.getElementById('passwordInput').value = '';
 }

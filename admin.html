@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>try{if(localStorage.getItem('bexpert-theme')==='dark')document.documentElement.classList.add('dark-mode')}catch(e){}</script>
 <title>B'Expert SAV — Administration</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="admin.css">
 <link rel="stylesheet" href="touch.css">
 <link rel="stylesheet" href="sidebar.css">
+<link rel="stylesheet" href="bdesk-theme.css">
 <style>
 .sidebar-logo {
   width: 34px !important;
@@ -48,7 +50,7 @@
 
 <nav class="sidebar" id="sidebar">
   <div class="sidebar-brand">
-    <img src="assets/logo.svg" class="sidebar-logo" width="34" height="34" alt="B'Expert SAV">
+    <span class="brand-logo-mark"><img src="assets/logo.svg" class="sidebar-logo" width="24" height="24" alt="B'Expert SAV"></span>
     <h1>B'Expert <span class="accent-word">SAV</span></h1>
   </div>
   <div class="sidebar-nav">
@@ -58,6 +60,10 @@
   </div>
   <div class="sidebar-footer">
     <button class="sidebar-action-btn secondary" onclick="deconnecter()">🔓 Déconnexion</button>
+    <button class="theme-toggle" onclick="toggleTheme()" data-theme-toggle aria-pressed="false" title="Basculer entre mode clair et sombre">
+      <span class="tt-track"><span class="tt-thumb"><span data-theme-icon>🌙</span></span></span>
+      <span data-theme-label>Mode sombre</span>
+    </button>
   </div>
 </nav>
 
@@ -71,6 +77,7 @@
     <div class="admin-tab" data-tab="appareils" onclick="switchTab('appareils')">Appareils</div>
     <div class="admin-tab" data-tab="symptomes" onclick="switchTab('symptomes')">Diagnostics (symptômes)</div>
     <div class="admin-tab" data-tab="tests" onclick="switchTab('tests')">Points de vérification</div>
+    <div class="admin-tab" data-tab="suggestions" onclick="switchTab('suggestions')">Suggestions IA</div>
   </div>
 
 
@@ -205,7 +212,21 @@
   </section>
 
 
+  <!-- ONGLET SUGGESTIONS IA -->
+  <section class="admin-panel" id="panel-suggestions">
+    <div class="admin-card">
+      <h2>Pistes proposées par l'IA</h2>
+      <p class="item-meta">Ces pistes ont été générées quand aucun symptôme ne correspondait. Validez pour les ajouter au référentiel, ou refusez pour les écarter.</p>
+      <div id="listeSuggestions" class="admin-list"></div>
+    </div>
+  </section>
+
+
 </main>
+<footer class="bdesk-footer">
+  <span><strong>B'Expert SAV</strong> · Administration du référentiel</span>
+  <span>Phase de test</span>
+</footer>
 </div>
 
 
@@ -215,10 +236,12 @@
 <div id="toast" class="toast"></div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="admin-auth.js"></script>
 <script src="admin.js"></script>
 <script src="sidebar.js"></script>
+<script src="theme.js"></script>
 </body>
 </html>

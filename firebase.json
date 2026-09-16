@@ -1,4 +1,7 @@
 {
+  "firestore": {
+    "rules": "firestore.rules"
+  },
   "functions": [
     {
       "source": "functions",
@@ -29,6 +32,10 @@
       {
         "source": "/api/suggest-symptom",
         "function": "suggestSymptom"
+      },
+      {
+        "source": "/api/admin-write",
+        "function": "adminWrite"
       }
     ]
   }
