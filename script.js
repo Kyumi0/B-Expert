@@ -89,31 +89,27 @@ function iconeAppareil(nom) {
 }
 
 
-async function chargerReferentiel() {
-  const grid = document.getElementById('familyGrid');
-  grid.innerHTML = Array.from({ length: 8 }, () => `
-    <div class="dg-skel"><i class="sk-icon"></i>
-      <div class="sk-lines"><i class="sk-l1"></i><i class="sk-l2"></i></div>
-    </div>`).join('');
+const REF_CACHE_KEY = 'bexpert_referentiel_v1';
 
-
-  let familles, symptomes, tests;
+function lireCacheReferentiel() {
   try {
-    const [famSnap, sympSnap, testsSnap] = await Promise.all([
-      db.collection('familles').orderBy('ordre').get(),
-      db.collection('symptomes').orderBy('ordre').get(),
-      db.collection('tests').orderBy('ordre').get()
-    ]);
-    familles = famSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    symptomes = sympSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-    tests = testsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-  } catch (err) {
-    grid.innerHTML = '<div class="empty-state">Erreur de chargement du référentiel. Vérifiez la connexion.</div>';
-    console.error(err);
-    return;
+    const raw = localStorage.getItem(REF_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.version !== 'number' || !Array.isArray(parsed.familles)) return null;
+    return parsed;
+  } catch (e) {
+    return null;
   }
+}
 
+function ecrireCacheReferentiel(version, familles, symptomes, tests) {
+  try {
+    localStorage.setItem(REF_CACHE_KEY, JSON.stringify({ version, familles, symptomes, tests }));
+  } catch (e) { /* stockage plein ou indisponible : on ignore */ }
+}
 
+function appliquerReferentiel(familles, symptomes, tests) {
   REFERENTIEL.familles = familles.map(fam => ({
     id: fam.id,
     code: fam.code,
@@ -136,6 +132,46 @@ async function chargerReferentiel() {
 
   renderCatTabs();
   renderFamilyGrid();
+}
+
+
+async function chargerReferentiel() {
+  const grid = document.getElementById('familyGrid');
+  grid.innerHTML = Array.from({ length: 8 }, () => `
+    <div class="dg-skel"><i class="sk-icon"></i>
+      <div class="sk-lines"><i class="sk-l1"></i><i class="sk-l2"></i></div>
+    </div>`).join('');
+
+  // 1. Affichage immédiat depuis le cache local (0 lecture Firestore).
+  const cache = lireCacheReferentiel();
+  if (cache) {
+    appliquerReferentiel(cache.familles, cache.symptomes, cache.tests);
+  }
+
+  try {
+    // 2. Une seule lecture : la version. Si inchangée, le cache suffit.
+    const metaSnap = await db.collection('meta').doc('referentiel').get();
+    const version = (metaSnap.exists && typeof metaSnap.data().version === 'number')
+      ? metaSnap.data().version : 0;
+    if (cache && cache.version === version) return;
+
+    // 3. Version différente (ou pas de cache) : rechargement complet.
+    const [famSnap, sympSnap, testsSnap] = await Promise.all([
+      db.collection('familles').orderBy('ordre').get(),
+      db.collection('symptomes').orderBy('ordre').get(),
+      db.collection('tests').orderBy('ordre').get()
+    ]);
+    const familles = famSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const symptomes = sympSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const tests = testsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    ecrireCacheReferentiel(version, familles, symptomes, tests);
+    appliquerReferentiel(familles, symptomes, tests);
+  } catch (err) {
+    if (!cache) {
+      grid.innerHTML = '<div class="empty-state">Erreur de chargement du référentiel. Vérifiez la connexion.</div>';
+    }
+    console.error(err);
+  }
 }
 
 

@@ -27,5 +27,11 @@ service cloud.firestore {
       allow create: if true;
       allow read, update, delete: if false;
     }
+
+    // Version du référentiel : lecture publique (cache local), écriture via admin.
+    match /meta/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
   }
 }

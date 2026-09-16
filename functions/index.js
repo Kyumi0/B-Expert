@@ -19,11 +19,23 @@ function motDePasseOk(req) {
   return (req.body || {}).password === attendu ? true : false;
 }
 
+// Incrémente la version du référentiel (invalide le cache local des clients).
+async function bumpVersionReferentiel() {
+  try {
+    await db.collection("meta").doc("referentiel").set(
+      { version: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() },
+      { merge: true }
+    );
+  } catch (e) {
+    console.error("bump version:", e);
+  }
+}
+
 // POST /api/admin-write  { password, op: create|update|delete, collection: familles|symptomes|tests, id?, data? }
 const ADMIN_COLLECTIONS = ["familles", "symptomes", "tests"];
 
 export const adminWrite = onRequest(
-  { cors: true, secrets: [ADMIN_PASSWORD], invoker: "public" },
+  { cors: true, secrets: [ADMIN_PASSWORD], invoker: "public", memory: "128Mi", timeoutSeconds: 30, maxInstances: 3 },
   async (req, res) => {
     if (req.method === "OPTIONS") {
       res.status(204).end();
@@ -64,6 +76,7 @@ export const adminWrite = onRequest(
       const col = db.collection(collection);
       if (op === "create") {
         const ref = await col.add({ ...(data || {}), updatedAt: FieldValue.serverTimestamp() });
+        await bumpVersionReferentiel();
         res.status(200).json({ ok: true, id: ref.id });
         return;
       }
@@ -73,6 +86,7 @@ export const adminWrite = onRequest(
       }
       if (op === "update") {
         await col.doc(id).update({ ...(data || {}), updatedAt: FieldValue.serverTimestamp() });
+        await bumpVersionReferentiel();
         res.status(200).json({ ok: true });
         return;
       }
@@ -92,6 +106,7 @@ export const adminWrite = onRequest(
       }
       batch.delete(col.doc(id));
       await batch.commit();
+      await bumpVersionReferentiel();
       res.status(200).json({ ok: true });
     } catch (err) {
       console.error("adminWrite:", err);
@@ -117,7 +132,7 @@ Réponds UNIQUEMENT avec un objet JSON strictement de cette forme, sans texte au
 
 // POST /api/suggest-tests  { appareil, symptome, cause?, tests? }
 export const suggestTests = onRequest(
-  { cors: true, secrets: [GROQ_API_KEY, CEREBRAS_API_KEY, GEMINI_API_KEY], timeoutSeconds: 60, invoker: "public" },
+  { cors: true, secrets: [GROQ_API_KEY, CEREBRAS_API_KEY, GEMINI_API_KEY], timeoutSeconds: 60, invoker: "public", memory: "256Mi", maxInstances: 3 },
   async (req, res) => {
     if (req.method === "OPTIONS") {
       res.status(204).end();
@@ -165,7 +180,7 @@ export const suggestTests = onRequest(
 
 // POST /api/verify-password  (via Hosting rewrite -> verifyPassword)
 export const verifyPassword = onRequest(
-  { cors: true, secrets: [ADMIN_PASSWORD], invoker: "public" },
+  { cors: true, secrets: [ADMIN_PASSWORD], invoker: "public", memory: "128Mi", timeoutSeconds: 10, maxInstances: 3 },
   (req, res) => {
     if (req.method === "OPTIONS") {
       res.status(204).end();
@@ -292,7 +307,7 @@ async function appellerProvider(provider, prompt, timeoutMs = 9000) {
 
 // POST /api/suggest-symptom  (via Hosting rewrite -> suggestSymptom)
 export const suggestSymptom = onRequest(
-  { cors: true, secrets: [GROQ_API_KEY, CEREBRAS_API_KEY, GEMINI_API_KEY], timeoutSeconds: 60, invoker: "public" },
+  { cors: true, secrets: [GROQ_API_KEY, CEREBRAS_API_KEY, GEMINI_API_KEY], timeoutSeconds: 60, invoker: "public", memory: "256Mi", maxInstances: 3 },
   async (req, res) => {
     if (req.method === "OPTIONS") {
       res.status(204).end();
